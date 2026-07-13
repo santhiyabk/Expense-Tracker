@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+
+{% block page_title %}Add Category{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+  <div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+      <div class="card shadow-sm border-0">
+        <div class="card-header bg-primary text-white py-3">
+          <h5 class="card-title mb-0"><i class="fa-solid fa-plus-circle me-2"></i>Create Custom Category</h5>
+        </div>
+        <div class="card-body p-4">
+          <form method="POST" action="{{ url_for('categories.add_category') }}">
+            <!-- Category Name -->
+            <div class="mb-3">
+              <label for="name" class="form-label fw-semibold">Category Name <span class="text-danger">*</span></label>
+              <input type="text" class="form-control form-control-lg" id="name" name="name"
+                     placeholder="e.g. Health Insurance, Groceries, Dividends" value="{{ form_data.name or '' }}" required autofocus />
+            </div>
+
+            <div class="row">
+              <!-- Category Type -->
+              <div class="col-md-6 mb-3">
+                <label for="type" class="form-label fw-semibold">Type <span class="text-danger">*</span></label>
+                <select class="form-select" id="type" name="type" required>
+                  <option value="expense" {% if form_data.type == 'expense' or not form_data.type %}selected{% endif %}>Expense</option>
+                  <option value="income" {% if form_data.type == 'income' %}selected{% endif %}>Income</option>
+                </select>
+              </div>
+
+              <!-- Color Picker -->
+              <div class="col-md-6 mb-3">
+                <label for="color" class="form-label fw-semibold">Category Color</label>
+                <div class="d-flex gap-2 align-items-center">
+                  <input type="color" class="form-control form-control-color" id="color" name="color"
+                         value="{{ form_data.color or '#4e73df' }}" title="Choose category color" style="width: 50px; height: 38px; padding: 2px;" />
+                  <span class="text-muted small">Select accent color</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Icon Picker -->
+            <div class="mb-4">
+              <label for="icon" class="form-label fw-semibold">Choose Icon</label>
+              <select class="form-select" id="icon" name="icon">
+                <option value="fas fa-tag" {% if form_data.icon == 'fas fa-tag' %}selected{% endif %}>🏷️ Default Tag</option>
+                <option value="fas fa-utensils" {% if form_data.icon == 'fas fa-utensils' %}selected{% endif %}>🍔 Food &amp; Dining</option>
+                <option value="fas fa-car" {% if form_data.icon == 'fas fa-car' %}selected{% endif %}>🚗 Transport</option>
+                <option value="fas fa-shopping-bag" {% if form_data.icon == 'fas fa-shopping-bag' %}selected{% endif %}>🛍️ Shopping</option>
+                <option value="fas fa-bolt" {% if form_data.icon == 'fas fa-bolt' %}selected{% endif %}>⚡ Utilities</option>
+                <option value="fas fa-home" {% if form_data.icon == 'fas fa-home' %}selected{% endif %}>🏠 Rent / Housing</option>
+                <option value="fas fa-film" {% if form_data.icon == 'fas fa-film' %}selected{% endif %}>🎬 Entertainment</option>
+                <option value="fas fa-heartbeat" {% if form_data.icon == 'fas fa-heartbeat' %}selected{% endif %}>❤️ Healthcare</option>
+                <option value="fas fa-plane" {% if form_data.icon == 'fas fa-plane' %}selected{% endif %}>✈️ Travel</option>
+                <option value="fas fa-briefcase" {% if form_data.icon == 'fas fa-briefcase' %}selected{% endif %}>💼 Salary / Work</option>
+                <option value="fas fa-laptop" {% if form_data.icon == 'fas fa-laptop' %}selected{% endif %}>💻 Freelance</option>
+                <option value="fas fa-chart-line" {% if form_data.icon == 'fas fa-chart-line' %}selected{% endif %}>📈 Investment</option>
+                <option value="fas fa-graduation-cap" {% if form_data.icon == 'fas fa-graduation-cap' %}selected{% endif %}>🎓 Education</option>
+                <option value="fas fa-gift" {% if form_data.icon == 'fas fa-gift' %}selected{% endif %}>🎁 Gift</option>
+              </select>
+            </div>
+
+            <!-- Buttons -->
+            <div class="d-flex gap-2">
+              <button type="submit" class="btn btn-primary flex-grow-1">
+                <i class="fa-solid fa-check me-1"></i> Save Category
+              </button>
+              <a href="{{ url_for('categories.list_categories') }}" class="btn btn-light px-4">Cancel</a>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

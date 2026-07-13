@@ -1,0 +1,400 @@
+{% extends 'base.html' %}
+
+{% block title %}Expense Management{% endblock %}
+
+{% block page_title %}Expenses{% endblock %}
+
+{% block content %}
+
+<!-- ── Header ── -->
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+  <div>
+    <h4 class="fw-bold mb-1 text-dark">Expense Management</h4>
+    <p class="text-muted mb-0 small">Monitor and control all your spending</p>
+  </div>
+  <button class="btn btn-danger rounded-pill px-4" data-bs-toggle="modal" data-bs-target="#addExpenseModal">
+    <i class="fa-solid fa-plus me-2"></i>Add Expense
+  </button>
+</div>
+
+<!-- ── Summary Cards ── -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3">
+    <div class="card border-0 shadow-sm text-center p-3" style="border-radius:14px;">
+      <div class="fw-bold text-danger fs-5 mb-1">
+        {{ currency_symbol | default('$') }}{{ "{:,.2f}".format(monthly_expenses | default(5230.50)) }}
+      </div>
+      <div class="text-muted small">This Month</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="card border-0 shadow-sm text-center p-3" style="border-radius:14px;">
+      <div class="fw-bold text-primary fs-5 mb-1">{{ expense_count | default(23) }}</div>
+      <div class="text-muted small">Transactions</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="card border-0 shadow-sm text-center p-3" style="border-radius:14px;">
+      <div class="fw-bold text-warning fs-5 mb-1">{{ top_category | default('Food') }}</div>
+      <div class="text-muted small">Top Category</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="card border-0 shadow-sm text-center p-3" style="border-radius:14px;">
+      <div class="fw-bold text-info fs-5 mb-1">
+        {{ currency_symbol | default('$') }}{{ "{:,.2f}".format(avg_expense | default(227.41)) }}
+      </div>
+      <div class="text-muted small">Avg/Transaction</div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Category Quick-Filter Chips ── -->
+<div class="mb-3 d-flex flex-wrap gap-2 align-items-center">
+  <span class="text-muted small fw-semibold me-1">Filter:</span>
+  <a href="{{ url_for('expense.index') }}" class="badge rounded-pill border text-decoration-none {% if not request.args.get('category') %}bg-primary text-white{% else %}bg-light text-secondary border-secondary{% endif %} py-2 px-3" style="font-size:0.8rem;">
+    All
+  </a>
+  {% for cat in expense_categories | default([]) %}
+    <a href="{{ url_for('expense.index', category=cat.id) }}"
+       class="badge rounded-pill border text-decoration-none {% if request.args.get('category')==cat.id|string %}text-white{% else %}bg-light text-secondary border-secondary{% endif %} py-2 px-3"
+       style="font-size:0.8rem;{% if request.args.get('category')==cat.id|string %}background:{{ cat.color | default('#1a73e8') }};border-color:{{ cat.color | default('#1a73e8') }};{% endif %}">
+      <i class="{{ cat.icon | default('fa-solid fa-tag') }} me-1 fa-xs"></i>{{ cat.name }}
+    </a>
+  {% else %}
+    {% for chip in [('Food','#16a34a','fa-solid fa-utensils'),('Transport','#1a73e8','fa-solid fa-car'),('Entertainment','#ca8a04','fa-solid fa-film'),('Health','#7c3aed','fa-solid fa-heart-pulse'),('Shopping','#dc2626','fa-solid fa-bag-shopping'),('Utilities','#0891b2','fa-solid fa-bolt')] %}
+    <a href="#" class="badge rounded-pill border text-decoration-none bg-light text-secondary border-secondary py-2 px-3" style="font-size:0.8rem;">
+      <i class="{{ chip[2] }} me-1 fa-xs"></i>{{ chip[0] }}
+    </a>
+    {% endfor %}
+  {% endfor %}
+</div>
+
+<!-- ── Filters ── -->
+<div class="card border-0 shadow-sm mb-4" style="border-radius:14px;">
+  <div class="card-body p-3">
+    <form method="GET" action="{{ url_for('expense.index') }}" class="row g-2 align-items-end">
+      <div class="col-12 col-sm-6 col-md-3">
+        <label class="form-label small text-muted fw-semibold mb-1">Search</label>
+        <div class="input-group input-group-sm">
+          <span class="input-group-text bg-light border-end-0"><i class="fa-solid fa-magnifying-glass text-muted"></i></span>
+          <input type="search" name="q" class="form-control border-start-0" placeholder="Search description…" value="{{ request.args.get('q','') }}" />
+        </div>
+      </div>
+      <div class="col-6 col-sm-6 col-md-2">
+        <label class="form-label small text-muted fw-semibold mb-1">Category</label>
+        <select name="category" class="form-select form-select-sm">
+          <option value="">All Categories</option>
+          {% for cat in expense_categories | default([]) %}
+            <option value="{{ cat.id }}" {% if request.args.get('category')==cat.id|string %}selected{% endif %}>{{ cat.name }}</option>
+          {% else %}
+            <option value="1">Food & Dining</option>
+            <option value="2">Transportation</option>
+            <option value="3">Entertainment</option>
+            <option value="4">Health</option>
+            <option value="5">Shopping</option>
+            <option value="6">Utilities</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-6 col-sm-6 col-md-2">
+        <label class="form-label small text-muted fw-semibold mb-1">Payment Mode</label>
+        <select name="payment_mode" class="form-select form-select-sm">
+          <option value="">All Modes</option>
+          <option value="Cash">Cash</option>
+          <option value="UPI">UPI</option>
+          <option value="Card">Card</option>
+          <option value="Bank Transfer">Bank Transfer</option>
+          <option value="Cheque">Cheque</option>
+        </select>
+      </div>
+      <div class="col-6 col-sm-6 col-md-2">
+        <label class="form-label small text-muted fw-semibold mb-1">From Date</label>
+        <input type="date" name="from_date" class="form-control form-control-sm" value="{{ request.args.get('from_date','') }}" />
+      </div>
+      <div class="col-6 col-sm-6 col-md-2">
+        <label class="form-label small text-muted fw-semibold mb-1">To Date</label>
+        <input type="date" name="to_date" class="form-control form-control-sm" value="{{ request.args.get('to_date','') }}" />
+      </div>
+      <div class="col-12 col-md-1">
+        <button type="submit" class="btn btn-primary btn-sm w-100"><i class="fa-solid fa-filter me-1"></i>Filter</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ── Table ── -->
+<div class="card border-0 shadow-sm" style="border-radius:16px;">
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0" style="font-size:0.86rem;">
+        <thead style="background:#f8fafc;">
+          <tr class="text-muted" style="font-size:0.74rem;text-transform:uppercase;letter-spacing:0.5px;">
+            <th class="ps-4 py-3 border-0">#</th>
+            <th class="py-3 border-0">Date</th>
+            <th class="py-3 border-0">Description</th>
+            <th class="py-3 border-0 d-none d-md-table-cell">Category</th>
+            <th class="py-3 border-0">Amount</th>
+            <th class="py-3 border-0 d-none d-lg-table-cell">Payment Mode</th>
+            <th class="py-3 border-0 d-none d-xl-table-cell">Notes</th>
+            <th class="py-3 border-0 pe-4 text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% if expense_list %}
+            {% for exp in expense_list %}
+            <tr>
+              <td class="ps-4 text-muted">{{ loop.index + ((page-1)*20 if page else 0) }}</td>
+              <td class="text-muted">{{ exp.date.strftime('%d %b %Y') if exp.date else '' }}</td>
+              <td>
+                <div class="fw-semibold text-dark">{{ exp.description }}</div>
+                <small class="text-muted d-md-none">{{ exp.category_name | default('') }}</small>
+              </td>
+              <td class="d-none d-md-table-cell">
+                <span class="badge rounded-pill" style="background:#fee2e2;color:#dc2626;font-size:0.73rem;">{{ exp.category_name | default('General') }}</span>
+              </td>
+              <td class="fw-bold text-danger">-{{ currency_symbol | default('$') }}{{ "{:,.2f}".format(exp.amount) }}</td>
+              <td class="d-none d-lg-table-cell text-muted">{{ exp.payment_mode | default('—') }}</td>
+              <td class="d-none d-xl-table-cell text-muted">
+                <span class="text-truncate d-block" style="max-width:140px;">{{ exp.notes | default('—') }}</span>
+              </td>
+              <td class="pe-4 text-end">
+                <button class="btn btn-sm btn-outline-primary rounded-pill me-1"
+                        onclick="editExpense({{ exp | tojson }})" title="Edit">
+                  <i class="fa-solid fa-pen-to-square"></i>
+                </button>
+                <button class="btn btn-sm btn-outline-danger rounded-pill"
+                        onclick="confirmDelete({{ exp.id }}, '{{ exp.description }}')" title="Delete">
+                  <i class="fa-solid fa-trash"></i>
+                </button>
+              </td>
+            </tr>
+            {% endfor %}
+          {% else %}
+            <!-- Sample rows -->
+            {% set samples = [
+              (1,'2026-07-13','Grocery Shopping','Food & Dining',84.50,'UPI','Weekly groceries'),
+              (2,'2026-07-12','Uber Ride','Transportation',22.30,'Card','Office commute'),
+              (3,'2026-07-11','Netflix','Entertainment',15.99,'Card','Monthly subscription'),
+              (4,'2026-07-10','Electricity Bill','Utilities',120.00,'Bank Transfer','Monthly bill'),
+              (5,'2026-07-09','Restaurant Dinner','Food & Dining',62.30,'UPI','Family dinner'),
+              (6,'2026-07-08','Gym Membership','Health',45.00,'Card','Monthly fee'),
+              (7,'2026-07-07','Amazon Order','Shopping',98.75,'Card','Electronics'),
+              (8,'2026-07-06','Fuel Refill','Transportation',55.20,'Cash','Full tank'),
+              (9,'2026-07-05','Movie Tickets','Entertainment',32.00,'UPI','Weekend movie'),
+              (10,'2026-07-04','Doctor Visit','Health',80.00,'Cash','Consultation'),
+            ] %}
+            {% for num,date,desc,cat,amt,mode,notes in samples %}
+            <tr>
+              <td class="ps-4 text-muted">{{ num }}</td>
+              <td class="text-muted">{{ date }}</td>
+              <td>
+                <div class="fw-semibold text-dark">{{ desc }}</div>
+                <small class="text-muted d-md-none">{{ cat }}</small>
+              </td>
+              <td class="d-none d-md-table-cell">
+                <span class="badge rounded-pill" style="background:#fee2e2;color:#dc2626;font-size:0.73rem;">{{ cat }}</span>
+              </td>
+              <td class="fw-bold text-danger">-${{ "{:,.2f}".format(amt) }}</td>
+              <td class="d-none d-lg-table-cell text-muted">{{ mode }}</td>
+              <td class="d-none d-xl-table-cell text-muted">
+                <span class="text-truncate d-block" style="max-width:140px;">{{ notes }}</span>
+              </td>
+              <td class="pe-4 text-end">
+                <button class="btn btn-sm btn-outline-primary rounded-pill me-1" title="Edit">
+                  <i class="fa-solid fa-pen-to-square"></i>
+                </button>
+                <button class="btn btn-sm btn-outline-danger rounded-pill" title="Delete">
+                  <i class="fa-solid fa-trash"></i>
+                </button>
+              </td>
+            </tr>
+            {% endfor %}
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Pagination -->
+    {% if total_pages and total_pages > 1 %}
+    <div class="d-flex justify-content-center py-3 border-top">
+      <nav aria-label="Expense pagination">
+        <ul class="pagination pagination-sm mb-0">
+          <li class="page-item {% if page <= 1 %}disabled{% endif %}">
+            <a class="page-link" href="?page={{ page-1 }}"><i class="fa-solid fa-chevron-left fa-xs"></i></a>
+          </li>
+          {% for p in range(1, total_pages+1) %}
+          <li class="page-item {% if p == page %}active{% endif %}">
+            <a class="page-link" href="?page={{ p }}">{{ p }}</a>
+          </li>
+          {% endfor %}
+          <li class="page-item {% if page >= total_pages %}disabled{% endif %}">
+            <a class="page-link" href="?page={{ page+1 }}"><i class="fa-solid fa-chevron-right fa-xs"></i></a>
+          </li>
+        </ul>
+      </nav>
+    </div>
+    {% endif %}
+
+    {% if expense_list is defined and expense_list | length == 0 %}
+    <div class="text-center py-5">
+      <div style="width:64px;height:64px;background:#fee2e2;border-radius:20px;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;">
+        <i class="fa-solid fa-receipt text-danger fs-4"></i>
+      </div>
+      <h6 class="fw-bold text-dark mb-1">No expenses recorded</h6>
+      <p class="text-muted small mb-3">Start tracking your spending today</p>
+      <button class="btn btn-danger btn-sm rounded-pill px-4" data-bs-toggle="modal" data-bs-target="#addExpenseModal">
+        <i class="fa-solid fa-plus me-1"></i>Add Expense
+      </button>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<!-- ══════════ ADD/EDIT EXPENSE MODAL ══════════ -->
+<div class="modal fade" id="addExpenseModal" tabindex="-1" aria-labelledby="addExpenseModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content border-0" style="border-radius:20px;">
+      <div class="modal-header border-0 pb-0" style="background:linear-gradient(135deg,#fee2e2,#fff5f5);border-radius:20px 20px 0 0;">
+        <div class="p-2">
+          <h5 class="modal-title fw-bold text-dark" id="addExpenseModalLabel">
+            <i class="fa-solid fa-receipt text-danger me-2"></i>
+            <span id="expModalTitleText">Add Expense</span>
+          </h5>
+          <p class="text-muted small mb-0">Record your spending details below</p>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+
+      <div class="modal-body p-4">
+        <form method="POST" id="expenseForm" action="{{ url_for('expense.add') }}" novalidate>
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() if csrf_token is defined else '' }}" />
+          <input type="hidden" name="expense_id" id="expenseId" value="" />
+
+          <div class="row g-3">
+            <div class="col-12 col-sm-6">
+              <label class="form-label fw-semibold small">Description <span class="text-danger">*</span></label>
+              <input type="text" class="form-control" name="description" id="expDesc" placeholder="e.g. Grocery Shopping" required />
+            </div>
+
+            <div class="col-12 col-sm-6">
+              <label class="form-label fw-semibold small">Amount <span class="text-danger">*</span></label>
+              <div class="input-group">
+                <span class="input-group-text">{{ currency_symbol | default('$') }}</span>
+                <input type="number" class="form-control" name="amount" id="expAmount" placeholder="0.00" step="0.01" min="0.01" required />
+              </div>
+            </div>
+
+            <div class="col-12 col-sm-6">
+              <label class="form-label fw-semibold small">Category <span class="text-danger">*</span></label>
+              <select class="form-select" name="category_id" id="expCategory" required>
+                <option value="">Select category…</option>
+                {% for cat in expense_categories | default([]) %}
+                  <option value="{{ cat.id }}">{{ cat.name }}</option>
+                {% else %}
+                  <option value="1">Food & Dining</option>
+                  <option value="2">Transportation</option>
+                  <option value="3">Entertainment</option>
+                  <option value="4">Health & Medical</option>
+                  <option value="5">Shopping</option>
+                  <option value="6">Utilities & Bills</option>
+                  <option value="7">Education</option>
+                  <option value="8">Other</option>
+                {% endfor %}
+              </select>
+            </div>
+
+            <div class="col-12 col-sm-6">
+              <label class="form-label fw-semibold small">Payment Mode <span class="text-danger">*</span></label>
+              <select class="form-select" name="payment_mode" id="expPayMode" required>
+                <option value="">Select mode…</option>
+                <option value="Cash">Cash</option>
+                <option value="UPI">UPI</option>
+                <option value="Card">Card</option>
+                <option value="Bank Transfer">Bank Transfer</option>
+                <option value="Cheque">Cheque</option>
+              </select>
+            </div>
+
+            <div class="col-12 col-sm-6">
+              <label class="form-label fw-semibold small">Date <span class="text-danger">*</span></label>
+              <input type="date" class="form-control" name="date" id="expDate" required />
+            </div>
+
+            <div class="col-12 col-sm-6">
+              <label class="form-label fw-semibold small">Notes</label>
+              <input type="text" class="form-control" name="notes" id="expNotes" placeholder="Optional note…" />
+            </div>
+          </div>
+
+          <div class="d-flex gap-2 justify-content-end mt-4">
+            <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-danger rounded-pill px-4" id="expSubmitBtn">
+              <i class="fa-solid fa-check me-2"></i>Save Expense
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ DELETE CONFIRMATION MODAL ══════════ -->
+<div class="modal fade" id="deleteExpenseModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-sm">
+    <div class="modal-content border-0" style="border-radius:18px;">
+      <div class="modal-body text-center p-4">
+        <div style="width:56px;height:56px;background:#fee2e2;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;">
+          <i class="fa-solid fa-trash text-danger fs-5"></i>
+        </div>
+        <h6 class="fw-bold mb-1">Delete Expense</h6>
+        <p class="text-muted small mb-3">Delete <strong id="deleteExpenseName"></strong>? This cannot be undone.</p>
+        <form method="POST" id="deleteExpenseForm" action="">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() if csrf_token is defined else '' }}" />
+          <div class="d-flex gap-2 justify-content-center">
+            <button type="button" class="btn btn-light btn-sm rounded-pill px-3" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-danger btn-sm rounded-pill px-3">Delete</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+  document.getElementById('expDate').valueAsDate = new Date();
+
+  function editExpense(data) {
+    document.getElementById('expModalTitleText').textContent = 'Edit Expense';
+    document.getElementById('expenseForm').action = `/expense/edit/${data.id}`;
+    document.getElementById('expenseId').value   = data.id;
+    document.getElementById('expDesc').value     = data.description || '';
+    document.getElementById('expAmount').value   = data.amount || '';
+    document.getElementById('expCategory').value = data.category_id || '';
+    document.getElementById('expPayMode').value  = data.payment_mode || '';
+    document.getElementById('expDate').value     = data.date ? data.date.substring(0,10) : '';
+    document.getElementById('expNotes').value    = data.notes || '';
+    document.getElementById('expSubmitBtn').innerHTML = '<i class="fa-solid fa-floppy-disk me-2"></i>Update Expense';
+    new bootstrap.Modal(document.getElementById('addExpenseModal')).show();
+  }
+
+  document.getElementById('addExpenseModal').addEventListener('show.bs.modal', function(e) {
+    if (!e.relatedTarget) return;
+    document.getElementById('expModalTitleText').textContent = 'Add Expense';
+    document.getElementById('expenseForm').reset();
+    document.getElementById('expenseForm').action = "{{ url_for('expense.add') }}";
+    document.getElementById('expDate').valueAsDate = new Date();
+    document.getElementById('expenseId').value = '';
+    document.getElementById('expSubmitBtn').innerHTML = '<i class="fa-solid fa-check me-2"></i>Save Expense';
+  });
+
+  function confirmDelete(id, name) {
+    document.getElementById('deleteExpenseName').textContent = name;
+    document.getElementById('deleteExpenseForm').action = `/expense/delete/${id}`;
+    new bootstrap.Modal(document.getElementById('deleteExpenseModal')).show();
+  }
+</script>
+{% endblock %}

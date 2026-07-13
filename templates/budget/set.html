@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+
+{% block page_title %}Set Budget{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+  <div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+      <div class="card shadow-sm border-0">
+        <div class="card-header bg-primary text-white py-3">
+          <h5 class="card-title mb-0"><i class="fa-solid fa-piggy-bank me-2"></i>Set / Update Budget Limit</h5>
+        </div>
+        <div class="card-body p-4">
+          <form method="POST" action="{{ url_for('budget.set_budget') }}">
+            <!-- Category -->
+            <div class="mb-3">
+              <label for="category_id" class="form-label fw-semibold">Expense Category <span class="text-danger">*</span></label>
+              <select class="form-select" id="category_id" name="category_id" required {% if form_data.category_id and request.args.get('category_id') %}disabled{% endif %}>
+                <option value="">Select Category</option>
+                {% for cat in categories %}
+                  <option value="{{ cat.category_id }}" {% if form_data.category_id|string == cat.category_id|string %}selected{% endif %}>{{ cat.name }}</option>
+                {% endfor %}
+              </select>
+              {% if form_data.category_id and request.args.get('category_id') %}
+                <!-- If select is disabled, we must pass it via hidden input so the POST route receives it -->
+                <input type="hidden" name="category_id" value="{{ form_data.category_id }}" />
+              {% endif %}
+            </div>
+
+            <!-- Amount Limit -->
+            <div class="mb-3">
+              <label for="amount" class="form-label fw-semibold">Monthly Budget Limit ($) <span class="text-danger">*</span></label>
+              <div class="input-group">
+                <span class="input-group-text bg-light"><i class="fa-solid fa-dollar-sign"></i></span>
+                <input type="number" step="0.01" class="form-control form-control-lg fw-bold" id="amount" name="amount"
+                       placeholder="0.00" value="{{ form_data.amount or '' }}" required autofocus />
+              </div>
+              <div class="form-text small text-muted">Maximum target amount you want to spend on this category.</div>
+            </div>
+
+            <div class="row">
+              <!-- Month -->
+              <div class="col-md-6 mb-3">
+                <label for="month" class="form-label fw-semibold">Target Month <span class="text-danger">*</span></label>
+                <select class="form-select" id="month" name="month" required>
+                  <option value="1" {% if form_data.month|string == '1' %}selected{% endif %}>January</option>
+                  <option value="2" {% if form_data.month|string == '2' %}selected{% endif %}>February</option>
+                  <option value="3" {% if form_data.month|string == '3' %}selected{% endif %}>March</option>
+                  <option value="4" {% if form_data.month|string == '4' %}selected{% endif %}>April</option>
+                  <option value="5" {% if form_data.month|string == '5' %}selected{% endif %}>May</option>
+                  <option value="6" {% if form_data.month|string == '6' %}selected{% endif %}>June</option>
+                  <option value="7" {% if form_data.month|string == '7' %}selected{% endif %}>July</option>
+                  <option value="8" {% if form_data.month|string == '8' %}selected{% endif %}>August</option>
+                  <option value="9" {% if form_data.month|string == '9' %}selected{% endif %}>September</option>
+                  <option value="10" {% if form_data.month|string == '10' %}selected{% endif %}>October</option>
+                  <option value="11" {% if form_data.month|string == '11' %}selected{% endif %}>November</option>
+                  <option value="12" {% if form_data.month|string == '12' %}selected{% endif %}>December</option>
+                </select>
+              </div>
+
+              <!-- Year -->
+              <div class="col-md-6 mb-3">
+                <label for="year" class="form-label fw-semibold">Target Year <span class="text-danger">*</span></label>
+                <input type="number" class="form-control" id="year" name="year" min="2000" max="2100"
+                       value="{{ form_data.year or now.year }}" required />
+              </div>
+            </div>
+
+            <!-- Buttons -->
+            <div class="d-flex gap-2 mt-4">
+              <button type="submit" class="btn btn-primary flex-grow-1">
+                <i class="fa-solid fa-check me-1"></i> Save Budget
+              </button>
+              <a href="{{ url_for('budget.list_budgets', month=form_data.month, year=form_data.year) }}" class="btn btn-light px-4">Cancel</a>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

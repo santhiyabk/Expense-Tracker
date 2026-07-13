@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Create your free ExpenseTracker account and take control of your finances today." />
+  <title>Create Account | ExpenseTracker</title>
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+  <style>
+    :root { --primary: #1a73e8; --primary-dark: #1557b0; }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      min-height: 100%;
+      margin: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: #f0f4ff;
+    }
+
+    .auth-wrapper { min-height: 100vh; display: flex; }
+
+    /* LEFT PANEL */
+    .auth-left {
+      flex: 0 0 42%;
+      background: linear-gradient(145deg, #0d47a1 0%, #1a73e8 50%, #26a0da 100%);
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      padding: 48px 36px;
+      position: relative; overflow: hidden;
+    }
+
+    .auth-left::before {
+      content: '';
+      position: absolute; top: -100px; right: -100px;
+      width: 340px; height: 340px; border-radius: 50%;
+      background: rgba(255,255,255,0.06);
+    }
+
+    .auth-left::after {
+      content: '';
+      position: absolute; bottom: -80px; left: -60px;
+      width: 260px; height: 260px; border-radius: 50%;
+      background: rgba(255,255,255,0.05);
+    }
+
+    .auth-left .brand-logo {
+      width: 70px; height: 70px;
+      background: rgba(255,255,255,0.18);
+      border-radius: 18px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 30px; color: #fff;
+      margin-bottom: 20px;
+      border: 1px solid rgba(255,255,255,0.25);
+    }
+
+    .auth-left .app-name { font-size: 1.9rem; font-weight: 800; color: #fff; margin-bottom: 8px; }
+    .auth-left .tagline { font-size: 0.95rem; color: rgba(255,255,255,0.75); text-align: center; max-width: 280px; margin-bottom: 36px; line-height: 1.65; }
+
+    .step-list { list-style: none; padding: 0; margin: 0; width: 100%; max-width: 290px; }
+    .step-list li {
+      display: flex; align-items: flex-start; gap: 14px;
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      color: rgba(255,255,255,0.88); font-size: 0.87rem;
+    }
+    .step-list li:last-child { border: none; }
+    .step-list .step-num {
+      width: 28px; height: 28px;
+      background: rgba(255,255,255,0.2);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 0.8rem; flex-shrink: 0; color: #fff;
+    }
+
+    /* RIGHT PANEL */
+    .auth-right {
+      flex: 1;
+      display: flex; align-items: center; justify-content: center;
+      padding: 36px 24px;
+      background: #fff;
+      overflow-y: auto;
+    }
+
+    .auth-card { width: 100%; max-width: 480px; }
+
+    .auth-header { margin-bottom: 28px; }
+    .auth-header h2 { font-size: 1.55rem; font-weight: 800; color: #1e293b; margin-bottom: 4px; }
+    .auth-header p { color: #64748b; font-size: 0.88rem; }
+
+    .form-label {
+      font-size: 0.8rem; font-weight: 600; color: #475569;
+      text-transform: uppercase; letter-spacing: 0.4px;
+    }
+
+    .form-control {
+      border-radius: 10px; border: 1.5px solid #e2e8f0;
+      padding: 10px 14px; font-size: 0.9rem; color: #1e293b;
+      transition: all 0.2s;
+    }
+
+    .form-control:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(26,115,232,0.12); }
+    .form-control.is-invalid { border-color: #ef4444; }
+    .form-control.is-valid { border-color: #22c55e; }
+
+    .ig-prefix {
+      border: 1.5px solid #e2e8f0; border-right: none;
+      background: #f8fafc; border-radius: 10px 0 0 10px;
+      display: flex; align-items: center; padding: 0 12px;
+      color: #94a3b8; font-size: 0.85rem;
+    }
+
+    .ig-suffix {
+      border: 1.5px solid #e2e8f0; border-left: none;
+      background: #f8fafc; border-radius: 0 10px 10px 0;
+      display: flex; align-items: center; padding: 0 12px;
+      color: #94a3b8; font-size: 0.85rem; cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .ig-suffix:hover { color: var(--primary); background: #f0f4ff; }
+    .input-group:focus-within .ig-prefix,
+    .input-group:focus-within .ig-suffix { border-color: var(--primary); }
+
+    /* Password strength */
+    .pw-strength { margin-top: 6px; }
+    .pw-strength .strength-bar {
+      height: 4px; border-radius: 4px; background: #e2e8f0;
+      overflow: hidden;
+    }
+    .pw-strength .strength-bar .fill {
+      height: 100%; border-radius: 4px;
+      width: 0%;
+      transition: width 0.3s, background 0.3s;
+    }
+    .pw-strength .strength-label { font-size: 0.75rem; margin-top: 4px; font-weight: 600; }
+
+    .btn-register {
+      background: linear-gradient(135deg, var(--primary) 0%, #1565c0 100%);
+      border: none; border-radius: 10px;
+      padding: 12px; font-size: 0.95rem; font-weight: 600;
+      color: #fff; width: 100%; transition: all 0.2s;
+      box-shadow: 0 4px 14px rgba(26,115,232,0.35); letter-spacing: 0.3px;
+    }
+
+    .btn-register:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(26,115,232,0.45); color: #fff; }
+    .btn-register:active { transform: translateY(0); }
+
+    .flash-wrap .alert { border-radius: 10px; font-size: 0.87rem; }
+
+    .invalid-feedback { font-size: 0.78rem; }
+
+    @media (max-width: 767.98px) {
+      .auth-left { display: none; }
+      .auth-right { background: linear-gradient(135deg, #f0f4ff 0%, #fff 100%); }
+    }
+  </style>
+</head>
+<body>
+
+<div class="auth-wrapper">
+
+  <!-- LEFT PANEL -->
+  <div class="auth-left d-none d-md-flex">
+    <div class="brand-logo"><i class="fa-solid fa-wallet"></i></div>
+    <div class="app-name">ExpenseTracker</div>
+    <div class="tagline">Join thousands of users who manage their finances smarter every day.</div>
+    <ul class="step-list">
+      <li><span class="step-num">1</span><span>Create your free account in minutes</span></li>
+      <li><span class="step-num">2</span><span>Add your income and expense categories</span></li>
+      <li><span class="step-num">3</span><span>Set monthly budgets and track goals</span></li>
+      <li><span class="step-num">4</span><span>View beautiful reports and save more</span></li>
+    </ul>
+  </div>
+
+  <!-- RIGHT PANEL -->
+  <div class="auth-right">
+    <div class="auth-card">
+
+      <!-- Mobile brand -->
+      <div class="text-center mb-4 d-md-none">
+        <div class="d-inline-flex align-items-center gap-2">
+          <div style="width:36px;height:36px;background:var(--primary);border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff;">
+            <i class="fa-solid fa-wallet"></i>
+          </div>
+          <span style="font-size:1.25rem;font-weight:800;color:#1e293b;">ExpenseTracker</span>
+        </div>
+      </div>
+
+      <div class="auth-header">
+        <h2>Create your account ✨</h2>
+        <p>It's free and only takes a minute. No credit card required.</p>
+      </div>
+
+      <!-- Flash Messages -->
+      <div class="flash-wrap mb-3">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, message in messages %}
+              {% set ac = 'alert-success' if category == 'success' else ('alert-danger' if category in ['danger','error'] else ('alert-warning' if category == 'warning' else 'alert-info')) %}
+              <div class="alert {{ ac }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+              </div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+      </div>
+
+      <!-- Register Form -->
+      <form method="POST" action="{{ url_for('auth.register') }}" novalidate id="registerForm">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() if csrf_token is defined else '' }}" />
+
+        <div class="row g-3">
+
+          <div class="col-12">
+            <label for="fullName" class="form-label">Full Name</label>
+            <div class="input-group">
+              <span class="ig-prefix"><i class="fa-solid fa-user fa-sm"></i></span>
+              <input type="text" class="form-control border-start-0" id="fullName" name="full_name"
+                     placeholder="John Doe" required autocomplete="name"
+                     style="border-radius:0 10px 10px 0;" />
+              <div class="invalid-feedback">Please enter your full name.</div>
+            </div>
+          </div>
+
+          <div class="col-12 col-sm-6">
+            <label for="email" class="form-label">Email Address</label>
+            <div class="input-group">
+              <span class="ig-prefix"><i class="fa-solid fa-envelope fa-sm"></i></span>
+              <input type="email" class="form-control border-start-0" id="email" name="email"
+                     placeholder="you@example.com" required autocomplete="email"
+                     style="border-radius:0 10px 10px 0;" />
+              <div class="invalid-feedback">Enter a valid email address.</div>
+            </div>
+          </div>
+
+          <div class="col-12 col-sm-6">
+            <label for="phone" class="form-label">Phone (Optional)</label>
+            <div class="input-group">
+              <span class="ig-prefix"><i class="fa-solid fa-phone fa-sm"></i></span>
+              <input type="tel" class="form-control border-start-0" id="phone" name="phone"
+                     placeholder="+1 (555) 000-0000" autocomplete="tel"
+                     style="border-radius:0 10px 10px 0;" />
+            </div>
+          </div>
+
+          <div class="col-12">
+            <label for="password" class="form-label">Password</label>
+            <div class="input-group">
+              <span class="ig-prefix"><i class="fa-solid fa-lock fa-sm"></i></span>
+              <input type="password" class="form-control border-start-0 border-end-0" id="password" name="password"
+                     placeholder="Create a strong password" required autocomplete="new-password"
+                     id="password" />
+              <span class="ig-suffix" id="togglePw1" title="Show/Hide">
+                <i class="fa-solid fa-eye" id="pwIcon1"></i>
+              </span>
+              <div class="invalid-feedback">Password must be at least 8 characters.</div>
+            </div>
+            <!-- Password strength -->
+            <div class="pw-strength">
+              <div class="strength-bar"><div class="fill" id="strengthFill"></div></div>
+              <div class="strength-label" id="strengthLabel" style="color:#94a3b8;">Enter a password</div>
+            </div>
+          </div>
+
+          <div class="col-12">
+            <label for="confirmPassword" class="form-label">Confirm Password</label>
+            <div class="input-group">
+              <span class="ig-prefix"><i class="fa-solid fa-shield-halved fa-sm"></i></span>
+              <input type="password" class="form-control border-start-0 border-end-0" id="confirmPassword" name="confirm_password"
+                     placeholder="Repeat your password" required autocomplete="new-password" />
+              <span class="ig-suffix" id="togglePw2" title="Show/Hide">
+                <i class="fa-solid fa-eye" id="pwIcon2"></i>
+              </span>
+              <div class="invalid-feedback" id="confirmFeedback">Passwords do not match.</div>
+            </div>
+          </div>
+
+          <div class="col-12">
+            <div class="form-check">
+              <input class="form-check-input" type="checkbox" id="terms" name="agree_terms" required />
+              <label class="form-check-label" for="terms" style="font-size:0.85rem;color:#475569;">
+                I agree to the <a href="#" class="text-primary">Terms of Service</a> and <a href="#" class="text-primary">Privacy Policy</a>
+              </label>
+              <div class="invalid-feedback">You must agree before creating an account.</div>
+            </div>
+          </div>
+
+          <div class="col-12 mt-2">
+            <button type="submit" class="btn btn-register">
+              <i class="fa-solid fa-user-plus me-2"></i>Create My Free Account
+            </button>
+          </div>
+
+        </div>
+      </form>
+
+      <p class="text-center mt-4 mb-0" style="font-size:0.88rem;color:#64748b;">
+        Already have an account?
+        <a href="{{ url_for('auth.login') }}" class="text-primary fw-semibold text-decoration-none">Sign in</a>
+      </p>
+
+    </div>
+  </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  // Show/hide password toggles
+  function bindToggle(btnId, fieldId, iconId) {
+    document.getElementById(btnId).addEventListener('click', () => {
+      const f = document.getElementById(fieldId);
+      const i = document.getElementById(iconId);
+      const isText = f.type === 'text';
+      f.type = isText ? 'password' : 'text';
+      i.className = isText ? 'fa-solid fa-eye' : 'fa-solid fa-eye-slash';
+    });
+  }
+  bindToggle('togglePw1', 'password', 'pwIcon1');
+  bindToggle('togglePw2', 'confirmPassword', 'pwIcon2');
+
+  // Password strength meter
+  const pwField     = document.getElementById('password');
+  const fill        = document.getElementById('strengthFill');
+  const label       = document.getElementById('strengthLabel');
+  const levels = [
+    { score: 1, label: 'Very Weak',  color: '#ef4444', width: '20%' },
+    { score: 2, label: 'Weak',       color: '#f97316', width: '40%' },
+    { score: 3, label: 'Fair',       color: '#eab308', width: '60%' },
+    { score: 4, label: 'Strong',     color: '#22c55e', width: '80%' },
+    { score: 5, label: 'Very Strong',color: '#16a34a', width: '100%'},
+  ];
+
+  function calcStrength(pw) {
+    let score = 0;
+    if (pw.length >= 8)  score++;
+    if (pw.length >= 12) score++;
+    if (/[A-Z]/.test(pw)) score++;
+    if (/[0-9]/.test(pw)) score++;
+    if (/[^A-Za-z0-9]/.test(pw)) score++;
+    return score;
+  }
+
+  pwField.addEventListener('input', () => {
+    const val = pwField.value;
+    if (!val) { fill.style.width = '0%'; label.textContent = 'Enter a password'; label.style.color = '#94a3b8'; return; }
+    const s = Math.max(1, Math.min(5, calcStrength(val)));
+    const lvl = levels[s - 1];
+    fill.style.width = lvl.width;
+    fill.style.background = lvl.color;
+    label.textContent = lvl.label;
+    label.style.color = lvl.color;
+  });
+
+  // Confirm password check
+  const confirmField = document.getElementById('confirmPassword');
+  confirmField.addEventListener('input', () => {
+    if (confirmField.value && confirmField.value !== pwField.value) {
+      confirmField.classList.add('is-invalid');
+    } else {
+      confirmField.classList.remove('is-invalid');
+    }
+  });
+
+  // Form validation
+  document.getElementById('registerForm').addEventListener('submit', function(e) {
+    if (!this.checkValidity() || confirmField.value !== pwField.value) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (confirmField.value !== pwField.value) confirmField.classList.add('is-invalid');
+    }
+    this.classList.add('was-validated');
+  });
+</script>
+</body>
+</html>

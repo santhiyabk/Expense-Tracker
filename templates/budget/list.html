@@ -1,0 +1,167 @@
+{% extends 'base.html' %}
+
+{% block page_title %}Budget Management{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+  <!-- Header Section -->
+  <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+    <div>
+      <h3 class="mb-1 text-dark">Budgets</h3>
+      <p class="text-muted mb-0">Set spending limits on individual categories to control expenses.</p>
+    </div>
+    <div>
+      <a href="{{ url_for('budget.set_budget', month=selected_month, year=selected_year) }}" class="btn btn-primary rounded-pill px-4">
+        <i class="fa-solid fa-piggy-bank me-2"></i>Set Budget
+      </a>
+    </div>
+  </div>
+
+  <!-- Month & Year Filter Banner -->
+  <div class="card shadow-sm border-0 mb-4 bg-light">
+    <div class="card-body p-3">
+      <form method="GET" action="{{ url_for('budget.list_budgets') }}" class="row g-2 align-items-end justify-content-between">
+        <div class="col-md-4 d-flex gap-2">
+          <div class="flex-grow-1">
+            <label class="form-label small text-muted text-uppercase mb-1">Month</label>
+            <select name="month" class="form-select">
+              {% for m in months_list %}
+                <option value="{{ m.value }}" {% if selected_month == m.value %}selected{% endif %}>{{ m.label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div>
+            <label class="form-label small text-muted text-uppercase mb-1">Year</label>
+            <select name="year" class="form-select">
+              {% for y in years_list %}
+                <option value="{{ y }}" {% if selected_year == y %}selected{% endif %}>{{ y }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+        <div class="col-md-2 d-grid">
+          <button type="submit" class="btn btn-primary">
+            <i class="fa-solid fa-calendar-check me-1"></i> Filter Period
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Overall Aggregate Metrics -->
+  <div class="row g-3 mb-4">
+    <!-- Total Limit -->
+    <div class="col-md-4">
+      <div class="card border-0 shadow-sm">
+        <div class="card-body">
+          <div class="text-muted small text-uppercase mb-1">Total Budget Limit</div>
+          <h3 class="mb-0 fw-bold text-dark">${{ "{:,.2f}".format(total_budget) }}</h3>
+        </div>
+      </div>
+    </div>
+    <!-- Total Spent -->
+    <div class="col-md-4">
+      <div class="card border-0 shadow-sm">
+        <div class="card-body">
+          <div class="text-muted small text-uppercase mb-1">Total Spent</div>
+          <h3 class="mb-0 fw-bold text-danger">${{ "{:,.2f}".format(total_spent) }}</h3>
+        </div>
+      </div>
+    </div>
+    <!-- Total Remaining -->
+    <div class="col-md-4">
+      <div class="card border-0 shadow-sm">
+        <div class="card-body">
+          <div class="text-muted small text-uppercase mb-1">Total Remaining</div>
+          {% set rem_color = 'success' if total_budget >= total_spent else 'danger' %}
+          <h3 class="mb-0 fw-bold text-{{ rem_color }}">${{ "{:,.2f}".format(total_remaining) }}</h3>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Budgets list -->
+  {% if budgets %}
+    <div class="row g-4">
+      {% for b in budgets %}
+        <div class="col-md-6 col-lg-4">
+          <div class="card shadow-sm border-0 h-100">
+            <div class="card-body p-4">
+              <!-- Category Details and Actions -->
+              <div class="d-flex justify-content-between align-items-start mb-3">
+                <div class="d-flex align-items-center gap-3">
+                  <div class="icon-circle text-white rounded-circle d-flex align-items-center justify-content-center"
+                       style="background-color: {{ b.color or '#1a73e8' }}; width: 44px; height: 44px; font-size: 18px;">
+                    <i class="{{ b.icon or 'fa-solid fa-piggy-bank' }}"></i>
+                  </div>
+                  <div>
+                    <h5 class="mb-0 fw-bold text-dark">{{ b.category_name }}</h5>
+                    <span class="text-muted small">Budget Category</span>
+                  </div>
+                </div>
+                <!-- Action Controls -->
+                <div class="dropdown">
+                  <button class="btn btn-sm btn-link text-muted border-0 p-0" type="button" data-bs-toggle="dropdown">
+                    <i class="fa-solid fa-ellipsis-vertical fa-lg"></i>
+                  </button>
+                  <ul class="dropdown-menu dropdown-menu-end shadow border-0">
+                    <li><a class="dropdown-item" href="{{ url_for('budget.set_budget', category_id=b.category_id, month=selected_month, year=selected_year) }}"><i class="fa-solid fa-pen me-2 small text-primary"></i>Edit Limit</a></li>
+                    <li>
+                      <form method="POST" action="{{ url_for('budget.delete_budget', budget_id=b.budget_id) }}" onsubmit="return confirm('Are you sure you want to delete this budget limit?');">
+                        <button type="submit" class="dropdown-item text-danger"><i class="fa-solid fa-trash me-2 small"></i>Remove</button>
+                      </form>
+                    </li>
+                  </ul>
+                </div>
+              </div>
+
+              <!-- Spending Statistics -->
+              <div class="row g-2 mb-3">
+                <div class="col-6">
+                  <div class="text-muted small">Spent</div>
+                  <div class="fw-bold text-dark">${{ "{:,.2f}".format(b.spent) }}</div>
+                </div>
+                <div class="col-6 text-end">
+                  <div class="text-muted small">Limit</div>
+                  <div class="fw-bold text-dark">${{ "{:,.2f}".format(b.amount) }}</div>
+                </div>
+              </div>
+
+              <!-- Progress Bar -->
+              <div class="progress mb-2" style="height: 10px; border-radius: 5px;">
+                {% set pb_color = 'bg-danger' if b.over_budget else ('bg-warning' if b.percentage >= 80 else 'bg-success') %}
+                <div class="progress-bar {{ pb_color }}" role="progressbar" style="width: {{ b.percentage if b.percentage <= 100 else 100 }}%" aria-valuenow="{{ b.percentage }}" aria-valuemin="0" aria-valuemax="100"></div>
+              </div>
+
+              <!-- Detailed Status Notification -->
+              <div class="d-flex justify-content-between align-items-center">
+                <span class="small fw-semibold {{ 'text-danger' if b.over_budget else ('text-warning' if b.percentage >= 80 else 'text-success') }}">
+                  {{ b.percentage }}% Used
+                </span>
+                <span class="small text-muted">
+                  {% if b.over_budget %}
+                    Over by <span class="text-danger fw-semibold">${{ "{:,.2f}".format(b.spent - b.amount) }}</span>
+                  {% else %}
+                    Remaining: <span class="text-success fw-semibold">${{ "{:,.2f}".format(b.remaining) }}</span>
+                  {% endif %}
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="text-center py-5 text-muted card border-0 shadow-sm">
+      <div class="card-body py-5">
+        <i class="fa-solid fa-piggy-bank fa-4x mb-3 text-light"></i>
+        <p class="mb-0 fs-5">No budgets set for {{ months_list[selected_month-1].label }} {{ selected_year }}.</p>
+        <p class="text-muted small">Establish budgets for categories to monitor spending closely.</p>
+        <a href="{{ url_for('budget.set_budget', month=selected_month, year=selected_year) }}" class="btn btn-primary mt-3 rounded-pill px-4">
+          <i class="fa-solid fa-plus me-1"></i>Set Category Budget
+        </a>
+      </div>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

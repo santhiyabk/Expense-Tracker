@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+
+{% block page_title %}Settings{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+  <div class="row justify-content-center">
+    <div class="col-md-9 col-lg-8">
+      <div class="card shadow-sm border-0 mb-4">
+        <div class="card-header bg-white border-0 py-3">
+          <h5 class="mb-0 text-dark fw-bold"><i class="fa-solid fa-gears me-2 text-primary"></i>Application Settings</h5>
+        </div>
+        <div class="card-body px-4 pb-4">
+          <form method="POST" action="{{ url_for('settings.settings') }}">
+            <!-- General Settings Section -->
+            <div class="mb-4">
+              <h6 class="text-uppercase text-muted font-weight-bold border-bottom pb-2 mb-3" style="font-size: 0.8rem; letter-spacing: 0.5px;">General Settings</h6>
+              <div class="row">
+                <div class="col-md-6 mb-3">
+                  <label for="currency" class="form-label fw-semibold">Base Currency</label>
+                  <select name="currency" id="currency" class="form-select">
+                    {% for cur in valid_currencies %}
+                      <option value="{{ cur }}" {% if settings.currency == cur %}selected{% endif %}>{{ cur }}</option>
+                    {% endfor %}
+                  </select>
+                </div>
+                <div class="col-md-6 mb-3">
+                  <label for="date_format" class="form-label fw-semibold">Date Format</label>
+                  <select name="date_format" id="date_format" class="form-select">
+                    <option value="%Y-%m-%d" {% if settings.date_format == '%Y-%m-%d' %}selected{% endif %}>YYYY-MM-DD (e.g. 2026-07-13)</option>
+                    <option value="%d/%m/%Y" {% if settings.date_format == '%d/%m/%Y' %}selected{% endif %}>DD/MM/YYYY (e.g. 13/07/2026)</option>
+                    <option value="%m/%d/%Y" {% if settings.date_format == '%m/%d/%Y' %}selected{% endif %}>MM/DD/YYYY (e.g. 07/13/2026)</option>
+                    <option value="%d-%m-%Y" {% if settings.date_format == '%d-%m-%Y' %}selected{% endif %}>DD-MM-YYYY (e.g. 13-07-2026)</option>
+                  </select>
+                </div>
+              </div>
+              <div class="row">
+                <div class="col-md-6 mb-3">
+                  <label for="language" class="form-label fw-semibold">Language</label>
+                  <select name="language" id="language" class="form-select">
+                    <option value="en" {% if settings.language == 'en' %}selected{% endif %}>English (EN)</option>
+                    <option value="es" {% if settings.language == 'es' %}selected{% endif %}>Español (ES)</option>
+                    <option value="fr" {% if settings.language == 'fr' %}selected{% endif %}>Français (FR)</option>
+                    <option value="de" {% if settings.language == 'de' %}selected{% endif %}>Deutsch (DE)</option>
+                    <option value="hi" {% if settings.language == 'hi' %}selected{% endif %}>Hindi (HI)</option>
+                    <option value="ja" {% if settings.language == 'ja' %}selected{% endif %}>日本語 (JA)</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <!-- Notifications Section -->
+            <div class="mb-4">
+              <h6 class="text-uppercase text-muted font-weight-bold border-bottom pb-2 mb-3" style="font-size: 0.8rem; letter-spacing: 0.5px;">Alerts &amp; Notifications</h6>
+              <div class="mb-3 form-check form-switch">
+                <input class="form-check-input" type="checkbox" role="switch" id="email_alerts" name="email_alerts" {% if settings.email_alerts %}checked{% endif %} />
+                <label class="form-check-label fw-semibold" for="email_alerts">Receive weekly email digests</label>
+                <div class="form-text small text-muted">A summary of your expenses and savings will be sent every Monday.</div>
+              </div>
+              <div class="mb-3 form-check form-switch">
+                <input class="form-check-input" type="checkbox" role="switch" id="budget_alerts" name="budget_alerts" {% if settings.budget_alerts %}checked{% endif %} />
+                <label class="form-check-label fw-semibold" for="budget_alerts">Show budget threshold alerts</label>
+                <div class="form-text small text-muted">Warn me instantly on the dashboard when spending exceeds 80% of any category limit.</div>
+              </div>
+            </div>
+
+            <!-- Appearance Section -->
+            <div class="mb-4">
+              <h6 class="text-uppercase text-muted font-weight-bold border-bottom pb-2 mb-3" style="font-size: 0.8rem; letter-spacing: 0.5px;">Appearance Theme</h6>
+              <div class="d-flex gap-4">
+                <div class="form-check">
+                  <input class="form-check-input" type="radio" name="theme" id="themeLight" value="light" {% if settings.theme == 'light' %}checked{% endif %} />
+                  <label class="form-check-label" for="themeLight">☀️ Light Theme</label>
+                </div>
+                <div class="form-check">
+                  <input class="form-check-input" type="radio" name="theme" id="themeDark" value="dark" {% if settings.theme == 'dark' %}checked{% endif %} />
+                  <label class="form-check-label" for="themeDark">🌙 Dark Theme</label>
+                </div>
+                <div class="form-check">
+                  <input class="form-check-input" type="radio" name="theme" id="themeSystem" value="system" {% if settings.theme == 'system' %}checked{% endif %} />
+                  <label class="form-check-label" for="themeSystem">💻 System Default</label>
+                </div>
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary px-4 mt-2">
+              <i class="fa-solid fa-save me-1"></i> Save Configuration
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

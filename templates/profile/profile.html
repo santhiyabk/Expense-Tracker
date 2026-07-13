@@ -1,0 +1,140 @@
+{% extends 'base.html' %}
+
+{% block page_title %}My Profile{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+  <div class="row g-4">
+    <!-- Left Column: User details card and Photo Upload -->
+    <div class="col-lg-4">
+      <div class="card shadow-sm border-0 text-center p-4">
+        <div class="card-body">
+          <!-- Profile Avatar Wrapper -->
+          <div class="position-relative d-inline-block mb-3">
+            {% if user.profile_photo %}
+              <img src="{{ url_for('static', filename=user.profile_photo) }}" alt="Avatar" class="rounded-circle img-thumbnail shadow" style="width: 140px; height: 140px; object-fit: cover;" />
+            {% else %}
+              <div class="bg-primary bg-opacity-10 text-primary rounded-circle d-flex align-items-center justify-content-center mx-auto shadow-sm" style="width: 140px; height: 140px; font-size: 56px; font-weight: bold;">
+                {{ user.full_name[0] | upper if user.full_name else 'U' }}
+              </div>
+            {% endif %}
+          </div>
+          
+          <h4 class="mb-1 text-dark">{{ user.full_name }}</h4>
+          <p class="text-muted small mb-3"><i class="fa-solid fa-envelope me-1"></i> {{ user.email }}</p>
+
+          <!-- Upload Photo Form -->
+          <form method="POST" action="{{ url_for('profile.upload_photo') }}" enctype="multipart/form-data" class="mb-3 text-start border-top pt-3">
+            <label class="form-label small text-muted text-uppercase fw-semibold mb-2">Upload Profile Photo</label>
+            <div class="input-group">
+              <input type="file" name="photo" class="form-control form-control-sm" required />
+              <button class="btn btn-dark btn-sm" type="submit"><i class="fa-solid fa-upload"></i></button>
+            </div>
+            <div class="form-text small text-muted">PNG, JPG, JPEG, GIF or WEBP. Max 5MB.</div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column: Settings, Password & Deletion -->
+    <div class="col-lg-8">
+      <!-- General Personal Details Settings -->
+      <div class="card shadow-sm border-0 mb-4">
+        <div class="card-header bg-white border-0 py-3">
+          <h5 class="mb-0 text-dark fw-bold"><i class="fa-solid fa-user-gear me-2 text-primary"></i>Personal Information</h5>
+        </div>
+        <div class="card-body px-4 pb-4">
+          <form method="POST" action="{{ url_for('profile.profile') }}">
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label for="full_name" class="form-label fw-semibold">Full Name <span class="text-danger">*</span></label>
+                <input type="text" class="form-control" id="full_name" name="full_name" value="{{ form_data.full_name or '' }}" required />
+              </div>
+              <div class="col-md-6 mb-3">
+                <label for="phone" class="form-label fw-semibold">Phone Number</label>
+                <input type="text" class="form-control" id="phone" name="phone" value="{{ form_data.phone or '' }}" />
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label for="currency" class="form-label fw-semibold">Preferred Currency</label>
+                <select class="form-select" id="currency" name="currency">
+                  <option value="USD" {% if form_data.currency == 'USD' %}selected{% endif %}>USD ($) - US Dollar</option>
+                  <option value="EUR" {% if form_data.currency == 'EUR' %}selected{% endif %}>EUR (€) - Euro</option>
+                  <option value="GBP" {% if form_data.currency == 'GBP' %}selected{% endif %}>GBP (£) - British Pound</option>
+                  <option value="INR" {% if form_data.currency == 'INR' %}selected{% endif %}>INR (₹) - Indian Rupee</option>
+                  <option value="JPY" {% if form_data.currency == 'JPY' %}selected{% endif %}>JPY (¥) - Japanese Yen</option>
+                  <option value="CAD" {% if form_data.currency == 'CAD' %}selected{% endif %}>CAD ($) - Canadian Dollar</option>
+                  <option value="AUD" {% if form_data.currency == 'AUD' %}selected{% endif %}>AUD ($) - Australian Dollar</option>
+                  <option value="CHF" {% if form_data.currency == 'CHF' %}selected{% endif %}>CHF (Fr.) - Swiss Franc</option>
+                  <option value="CNY" {% if form_data.currency == 'CNY' %}selected{% endif %}>CNY (¥) - Chinese Yuan</option>
+                  <option value="SGD" {% if form_data.currency == 'SGD' %}selected{% endif %}>SGD ($) - Singapore Dollar</option>
+                </select>
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary px-4 mt-2">
+              <i class="fa-solid fa-save me-1"></i> Save Changes
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Change Security Password Card -->
+      <div class="card shadow-sm border-0 mb-4">
+        <div class="card-header bg-white border-0 py-3">
+          <h5 class="mb-0 text-dark fw-bold"><i class="fa-solid fa-lock me-2 text-warning"></i>Change Password</h5>
+        </div>
+        <div class="card-body px-4 pb-4">
+          <form method="POST" action="{{ url_for('profile.change_password') }}">
+            <div class="mb-3">
+              <label for="current_password" class="form-label fw-semibold">Current Password <span class="text-danger">*</span></label>
+              <input type="password" class="form-control" id="current_password" name="current_password" required />
+            </div>
+
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label for="new_password" class="form-label fw-semibold">New Password <span class="text-danger">*</span></label>
+                <input type="password" class="form-control" id="new_password" name="new_password" required />
+              </div>
+              <div class="col-md-6 mb-3">
+                <label for="confirm_password" class="form-label fw-semibold">Confirm New Password <span class="text-danger">*</span></label>
+                <input type="password" class="form-control" id="confirm_password" name="confirm_password" required />
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-warning text-dark fw-semibold px-4 mt-2">
+              <i class="fa-solid fa-key me-1"></i> Change Password
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Danger Zone Card -->
+      <div class="card shadow-sm border-0 border-start border-danger border-4">
+        <div class="card-header bg-white border-0 py-3">
+          <h5 class="mb-0 text-danger fw-bold"><i class="fa-solid fa-circle-exclamation me-2"></i>Danger Zone</h5>
+        </div>
+        <div class="card-body px-4 pb-4">
+          <p class="text-muted small">Deleting your account is permanent. It will instantly remove all your recorded income, expenses, custom categories, budgets, settings, and profile info. This action cannot be undone.</p>
+          
+          <form method="POST" action="{{ url_for('profile.delete_account') }}" onsubmit="return confirm('WARNING: Are you absolutely sure you want to permanently delete your account and all financial records?');">
+            <div class="mb-3">
+              <label for="confirm_delete" class="form-label fw-semibold">Type <strong class="text-danger">DELETE</strong> to confirm <span class="text-danger">*</span></label>
+              <input type="text" class="form-control border-danger" id="confirm_delete" name="confirm_delete" placeholder="DELETE" required autocomplete="off" />
+            </div>
+            <div class="mb-3">
+              <label for="password" class="form-label fw-semibold">Password Verification <span class="text-danger">*</span></label>
+              <input type="password" class="form-control" id="password" name="password" placeholder="Verify password" required />
+            </div>
+            <button type="submit" class="btn btn-danger px-4 mt-2">
+              <i class="fa-solid fa-trash-can me-1"></i> Delete My Account Permanently
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,384 @@
+{% extends 'base.html' %}
+
+{% block title %}Income Management{% endblock %}
+
+{% block page_title %}Income{% endblock %}
+
+{% block content %}
+
+<!-- ── Header ── -->
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+  <div>
+    <h4 class="fw-bold mb-1 text-dark">Income Management</h4>
+    <p class="text-muted mb-0 small">Track all your income sources in one place</p>
+  </div>
+  <button class="btn btn-primary rounded-pill px-4" data-bs-toggle="modal" data-bs-target="#addIncomeModal">
+    <i class="fa-solid fa-plus me-2"></i>Add Income
+  </button>
+</div>
+
+<!-- ── Summary Cards ── -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3">
+    <div class="card border-0 shadow-sm text-center p-3" style="border-radius:14px;">
+      <div class="fw-bold text-success fs-5 mb-1">
+        {{ currency_symbol | default('$') }}{{ "{:,.2f}".format(monthly_income | default(8450.00)) }}
+      </div>
+      <div class="text-muted small">This Month</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="card border-0 shadow-sm text-center p-3" style="border-radius:14px;">
+      <div class="fw-bold text-primary fs-5 mb-1">{{ income_count | default(12) }}</div>
+      <div class="text-muted small">Transactions</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="card border-0 shadow-sm text-center p-3" style="border-radius:14px;">
+      <div class="fw-bold text-info fs-5 mb-1">
+        {{ currency_symbol | default('$') }}{{ "{:,.2f}".format(avg_income | default(704.17)) }}
+      </div>
+      <div class="text-muted small">Average/Transaction</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="card border-0 shadow-sm text-center p-3" style="border-radius:14px;">
+      <div class="fw-bold text-warning fs-5 mb-1">{{ top_source | default('Salary') }}</div>
+      <div class="text-muted small">Top Source</div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Filters ── -->
+<div class="card border-0 shadow-sm mb-4" style="border-radius:14px;">
+  <div class="card-body p-3">
+    <form method="GET" action="{{ url_for('income.index') }}" class="row g-2 align-items-end">
+      <div class="col-12 col-sm-6 col-md-3">
+        <label class="form-label small text-muted fw-semibold mb-1">Search</label>
+        <div class="input-group input-group-sm">
+          <span class="input-group-text bg-light border-end-0"><i class="fa-solid fa-magnifying-glass text-muted"></i></span>
+          <input type="search" name="q" class="form-control border-start-0" placeholder="Search source…" value="{{ request.args.get('q','') }}" />
+        </div>
+      </div>
+      <div class="col-6 col-sm-6 col-md-2">
+        <label class="form-label small text-muted fw-semibold mb-1">Category</label>
+        <select name="category" class="form-select form-select-sm">
+          <option value="">All Categories</option>
+          {% for cat in income_categories | default([]) %}
+            <option value="{{ cat.id }}" {% if request.args.get('category')==cat.id|string %}selected{% endif %}>{{ cat.name }}</option>
+          {% else %}
+            <option value="1">Salary</option>
+            <option value="2">Freelance</option>
+            <option value="3">Investment</option>
+            <option value="4">Business</option>
+            <option value="5">Other</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-6 col-sm-6 col-md-2">
+        <label class="form-label small text-muted fw-semibold mb-1">Payment Method</label>
+        <select name="payment_method" class="form-select form-select-sm">
+          <option value="">All Methods</option>
+          <option value="Cash" {% if request.args.get('payment_method')=='Cash' %}selected{% endif %}>Cash</option>
+          <option value="UPI" {% if request.args.get('payment_method')=='UPI' %}selected{% endif %}>UPI</option>
+          <option value="Card" {% if request.args.get('payment_method')=='Card' %}selected{% endif %}>Card</option>
+          <option value="Bank Transfer" {% if request.args.get('payment_method')=='Bank Transfer' %}selected{% endif %}>Bank Transfer</option>
+          <option value="Cheque" {% if request.args.get('payment_method')=='Cheque' %}selected{% endif %}>Cheque</option>
+        </select>
+      </div>
+      <div class="col-6 col-sm-6 col-md-2">
+        <label class="form-label small text-muted fw-semibold mb-1">From Date</label>
+        <input type="date" name="from_date" class="form-control form-control-sm" value="{{ request.args.get('from_date','') }}" />
+      </div>
+      <div class="col-6 col-sm-6 col-md-2">
+        <label class="form-label small text-muted fw-semibold mb-1">To Date</label>
+        <input type="date" name="to_date" class="form-control form-control-sm" value="{{ request.args.get('to_date','') }}" />
+      </div>
+      <div class="col-12 col-md-1">
+        <button type="submit" class="btn btn-primary btn-sm w-100"><i class="fa-solid fa-filter me-1"></i>Filter</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ── Table ── -->
+<div class="card border-0 shadow-sm" style="border-radius:16px;">
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0" style="font-size:0.86rem;">
+        <thead style="background:#f8fafc;">
+          <tr class="text-muted" style="font-size:0.74rem;text-transform:uppercase;letter-spacing:0.5px;">
+            <th class="ps-4 py-3 border-0">#</th>
+            <th class="py-3 border-0">Date</th>
+            <th class="py-3 border-0">Source</th>
+            <th class="py-3 border-0 d-none d-md-table-cell">Category</th>
+            <th class="py-3 border-0">Amount</th>
+            <th class="py-3 border-0 d-none d-lg-table-cell">Payment Method</th>
+            <th class="py-3 border-0 d-none d-xl-table-cell">Notes</th>
+            <th class="py-3 border-0 pe-4 text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% if income_list %}
+            {% for inc in income_list %}
+            <tr>
+              <td class="ps-4 text-muted">{{ loop.index + ((page-1)*20 if page else 0) }}</td>
+              <td class="text-muted">{{ inc.date.strftime('%d %b %Y') if inc.date else '' }}</td>
+              <td>
+                <div class="fw-semibold text-dark">{{ inc.source }}</div>
+                <small class="text-muted d-md-none">{{ inc.category_name | default('') }}</small>
+              </td>
+              <td class="d-none d-md-table-cell">
+                <span class="badge rounded-pill" style="background:#dcfce7;color:#16a34a;font-size:0.73rem;">{{ inc.category_name | default('General') }}</span>
+              </td>
+              <td class="fw-bold text-success">+{{ currency_symbol | default('$') }}{{ "{:,.2f}".format(inc.amount) }}</td>
+              <td class="d-none d-lg-table-cell text-muted">{{ inc.payment_method | default('—') }}</td>
+              <td class="d-none d-xl-table-cell text-muted" style="max-width:160px;">
+                <span class="text-truncate d-block" style="max-width:140px;">{{ inc.notes | default('—') }}</span>
+              </td>
+              <td class="pe-4 text-end">
+                <button class="btn btn-sm btn-outline-primary rounded-pill me-1"
+                        onclick="editIncome({{ inc | tojson }})"
+                        title="Edit">
+                  <i class="fa-solid fa-pen-to-square"></i>
+                </button>
+                <button class="btn btn-sm btn-outline-danger rounded-pill"
+                        onclick="confirmDelete({{ inc.id }}, '{{ inc.source }}')"
+                        title="Delete">
+                  <i class="fa-solid fa-trash"></i>
+                </button>
+              </td>
+            </tr>
+            {% endfor %}
+          {% else %}
+            <!-- Sample rows -->
+            {% set samples = [
+              (1,'2026-07-13','Monthly Salary','Salary',5000,'Bank Transfer','July 2026 salary'),
+              (2,'2026-07-10','Freelance Project','Freelance',1500,'UPI','Web design project'),
+              (3,'2026-07-08','Stock Dividends','Investment',250,'Bank Transfer','Q2 dividends'),
+              (4,'2026-07-05','Part-time Tutoring','Freelance',350,'Cash','Math tutoring'),
+              (5,'2026-07-01','Rental Income','Business',800,'Bank Transfer','July rent'),
+              (6,'2026-06-28','Interest Income','Investment',28.15,'Bank Transfer','Savings account'),
+              (7,'2026-06-25','Online Course Sales','Business',420,'UPI','Udemy courses'),
+            ] %}
+            {% for num,date,source,cat,amt,method,notes in samples %}
+            <tr>
+              <td class="ps-4 text-muted">{{ num }}</td>
+              <td class="text-muted">{{ date }}</td>
+              <td>
+                <div class="fw-semibold text-dark">{{ source }}</div>
+                <small class="text-muted d-md-none">{{ cat }}</small>
+              </td>
+              <td class="d-none d-md-table-cell">
+                <span class="badge rounded-pill" style="background:#dcfce7;color:#16a34a;font-size:0.73rem;">{{ cat }}</span>
+              </td>
+              <td class="fw-bold text-success">+${{ "{:,.2f}".format(amt) }}</td>
+              <td class="d-none d-lg-table-cell text-muted">{{ method }}</td>
+              <td class="d-none d-xl-table-cell text-muted" style="max-width:160px;">
+                <span class="text-truncate d-block" style="max-width:140px;">{{ notes }}</span>
+              </td>
+              <td class="pe-4 text-end">
+                <button class="btn btn-sm btn-outline-primary rounded-pill me-1" title="Edit">
+                  <i class="fa-solid fa-pen-to-square"></i>
+                </button>
+                <button class="btn btn-sm btn-outline-danger rounded-pill" title="Delete">
+                  <i class="fa-solid fa-trash"></i>
+                </button>
+              </td>
+            </tr>
+            {% endfor %}
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Pagination -->
+    {% if total_pages and total_pages > 1 %}
+    <div class="d-flex justify-content-center py-3 border-top">
+      <nav aria-label="Income pagination">
+        <ul class="pagination pagination-sm mb-0">
+          <li class="page-item {% if page <= 1 %}disabled{% endif %}">
+            <a class="page-link rounded-start" href="?page={{ page-1 }}&{{ request.query_string.decode() | replace('page='+page|string,'') }}">
+              <i class="fa-solid fa-chevron-left fa-xs"></i>
+            </a>
+          </li>
+          {% for p in range(1, total_pages+1) %}
+            <li class="page-item {% if p == page %}active{% endif %}">
+              <a class="page-link" href="?page={{ p }}">{{ p }}</a>
+            </li>
+          {% endfor %}
+          <li class="page-item {% if page >= total_pages %}disabled{% endif %}">
+            <a class="page-link rounded-end" href="?page={{ page+1 }}">
+              <i class="fa-solid fa-chevron-right fa-xs"></i>
+            </a>
+          </li>
+        </ul>
+      </nav>
+    </div>
+    {% endif %}
+
+    <!-- Empty state -->
+    {% if income_list is defined and income_list | length == 0 %}
+    <div class="text-center py-5">
+      <div style="width:64px;height:64px;background:#e8f0fe;border-radius:20px;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;">
+        <i class="fa-solid fa-arrow-trend-up text-primary fs-4"></i>
+      </div>
+      <h6 class="fw-bold text-dark mb-1">No income records yet</h6>
+      <p class="text-muted small mb-3">Start by adding your first income entry</p>
+      <button class="btn btn-primary btn-sm rounded-pill px-4" data-bs-toggle="modal" data-bs-target="#addIncomeModal">
+        <i class="fa-solid fa-plus me-1"></i>Add Income
+      </button>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<!-- ══════════ ADD/EDIT INCOME MODAL ══════════ -->
+<div class="modal fade" id="addIncomeModal" tabindex="-1" aria-labelledby="addIncomeModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content border-0" style="border-radius:20px;">
+      <div class="modal-header border-0 pb-0" style="background:linear-gradient(135deg,#e8f0fe,#f0f4ff);border-radius:20px 20px 0 0;">
+        <div class="p-2">
+          <h5 class="modal-title fw-bold text-dark" id="addIncomeModalLabel">
+            <i class="fa-solid fa-arrow-trend-up text-success me-2"></i>
+            <span id="modalTitleText">Add Income</span>
+          </h5>
+          <p class="text-muted small mb-0">Fill in the income details below</p>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+
+      <div class="modal-body p-4">
+        <form method="POST" id="incomeForm" action="{{ url_for('income.add') }}" novalidate>
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() if csrf_token is defined else '' }}" />
+          <input type="hidden" name="income_id" id="incomeId" value="" />
+
+          <div class="row g-3">
+            <div class="col-12 col-sm-6">
+              <label class="form-label fw-semibold small">Source / Title <span class="text-danger">*</span></label>
+              <input type="text" class="form-control" name="source" id="incSource" placeholder="e.g. Monthly Salary" required />
+            </div>
+
+            <div class="col-12 col-sm-6">
+              <label class="form-label fw-semibold small">Amount <span class="text-danger">*</span></label>
+              <div class="input-group">
+                <span class="input-group-text">{{ currency_symbol | default('$') }}</span>
+                <input type="number" class="form-control" name="amount" id="incAmount" placeholder="0.00" step="0.01" min="0.01" required />
+              </div>
+            </div>
+
+            <div class="col-12 col-sm-6">
+              <label class="form-label fw-semibold small">Category <span class="text-danger">*</span></label>
+              <select class="form-select" name="category_id" id="incCategory" required>
+                <option value="">Select category…</option>
+                {% for cat in income_categories | default([]) %}
+                  <option value="{{ cat.id }}">{{ cat.name }}</option>
+                {% else %}
+                  <option value="1">Salary</option>
+                  <option value="2">Freelance</option>
+                  <option value="3">Investment</option>
+                  <option value="4">Business</option>
+                  <option value="5">Rental</option>
+                  <option value="6">Other</option>
+                {% endfor %}
+              </select>
+            </div>
+
+            <div class="col-12 col-sm-6">
+              <label class="form-label fw-semibold small">Payment Method <span class="text-danger">*</span></label>
+              <select class="form-select" name="payment_method" id="incPayMethod" required>
+                <option value="">Select method…</option>
+                <option value="Cash">Cash</option>
+                <option value="UPI">UPI</option>
+                <option value="Card">Card</option>
+                <option value="Bank Transfer">Bank Transfer</option>
+                <option value="Cheque">Cheque</option>
+              </select>
+            </div>
+
+            <div class="col-12 col-sm-6">
+              <label class="form-label fw-semibold small">Date <span class="text-danger">*</span></label>
+              <input type="date" class="form-control" name="date" id="incDate" required />
+            </div>
+
+            <div class="col-12 col-sm-6">
+              <label class="form-label fw-semibold small">Notes</label>
+              <input type="text" class="form-control" name="notes" id="incNotes" placeholder="Optional description…" />
+            </div>
+          </div>
+
+          <div class="d-flex gap-2 justify-content-end mt-4">
+            <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-primary rounded-pill px-4" id="incSubmitBtn">
+              <i class="fa-solid fa-check me-2"></i>Save Income
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ DELETE CONFIRMATION MODAL ══════════ -->
+<div class="modal fade" id="deleteIncomeModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-sm">
+    <div class="modal-content border-0" style="border-radius:18px;">
+      <div class="modal-body text-center p-4">
+        <div style="width:56px;height:56px;background:#fee2e2;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;">
+          <i class="fa-solid fa-trash text-danger fs-5"></i>
+        </div>
+        <h6 class="fw-bold mb-1">Delete Income</h6>
+        <p class="text-muted small mb-3">Are you sure you want to delete <strong id="deleteIncomeName"></strong>? This action cannot be undone.</p>
+        <form method="POST" id="deleteIncomeForm" action="">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() if csrf_token is defined else '' }}" />
+          <div class="d-flex gap-2 justify-content-center">
+            <button type="button" class="btn btn-light btn-sm rounded-pill px-3" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-danger btn-sm rounded-pill px-3">Delete</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // Set today's date as default
+  document.getElementById('incDate').valueAsDate = new Date();
+
+  // Edit income – pre-fill modal
+  function editIncome(data) {
+    document.getElementById('modalTitleText').textContent = 'Edit Income';
+    document.getElementById('incomeForm').action = `/income/edit/${data.id}`;
+    document.getElementById('incomeId').value   = data.id;
+    document.getElementById('incSource').value  = data.source || '';
+    document.getElementById('incAmount').value  = data.amount || '';
+    document.getElementById('incCategory').value= data.category_id || '';
+    document.getElementById('incPayMethod').value = data.payment_method || '';
+    document.getElementById('incDate').value    = data.date ? data.date.substring(0,10) : '';
+    document.getElementById('incNotes').value   = data.notes || '';
+    document.getElementById('incSubmitBtn').innerHTML = '<i class="fa-solid fa-floppy-disk me-2"></i>Update Income';
+    new bootstrap.Modal(document.getElementById('addIncomeModal')).show();
+  }
+
+  // Reset modal on open
+  document.getElementById('addIncomeModal').addEventListener('show.bs.modal', function(e) {
+    if (!e.relatedTarget) return; // opened programmatically (edit mode), skip reset
+    document.getElementById('modalTitleText').textContent = 'Add Income';
+    document.getElementById('incomeForm').reset();
+    document.getElementById('incomeForm').action = "{{ url_for('income.add') }}";
+    document.getElementById('incDate').valueAsDate = new Date();
+    document.getElementById('incomeId').value = '';
+    document.getElementById('incSubmitBtn').innerHTML = '<i class="fa-solid fa-check me-2"></i>Save Income';
+  });
+
+  // Delete confirmation
+  function confirmDelete(id, name) {
+    document.getElementById('deleteIncomeName').textContent = name;
+    document.getElementById('deleteIncomeForm').action = `/income/delete/${id}`;
+    new bootstrap.Modal(document.getElementById('deleteIncomeModal')).show();
+  }
+</script>
+{% endblock %}

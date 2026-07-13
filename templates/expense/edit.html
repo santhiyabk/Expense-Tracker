@@ -1,0 +1,120 @@
+{% extends 'base.html' %}
+
+{% block page_title %}Edit Expense{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+  <div class="row g-4 justify-content-center">
+    <!-- Edit Form Column -->
+    <div class="col-md-7 col-lg-6">
+      <div class="card shadow-sm border-0">
+        <div class="card-header bg-primary text-white py-3">
+          <h5 class="card-title mb-0"><i class="fa-solid fa-pen-to-square me-2"></i>Edit Expense Record</h5>
+        </div>
+        <div class="card-body p-4">
+          <form method="POST" action="{{ url_for('expense.edit_expense', expense_id=expense.expense_id) }}">
+            <!-- Amount -->
+            <div class="mb-3">
+              <label for="amount" class="form-label fw-semibold">Amount ($) <span class="text-danger">*</span></label>
+              <div class="input-group">
+                <span class="input-group-text bg-light"><i class="fa-solid fa-dollar-sign"></i></span>
+                <input type="number" step="0.01" class="form-control form-control-lg fw-bold" id="amount" name="amount"
+                       placeholder="0.00" value="{{ form_data.amount or '' }}" required />
+              </div>
+            </div>
+
+            <!-- Description -->
+            <div class="mb-3">
+              <label for="description" class="form-label fw-semibold">Description / Shop <span class="text-danger">*</span></label>
+              <input type="text" class="form-control" id="description" name="description"
+                     placeholder="e.g. Grocery Store, Restaurant, Gas Station" value="{{ form_data.description or '' }}" required />
+            </div>
+
+            <div class="row">
+              <!-- Category -->
+              <div class="col-md-6 mb-3">
+                <label for="category_id" class="form-label fw-semibold">Category <span class="text-danger">*</span></label>
+                <select class="form-select" id="category_id" name="category_id" required>
+                  <option value="">Select Category</option>
+                  {% for cat in categories %}
+                    <option value="{{ cat.category_id }}" {% if form_data.category_id|string == cat.category_id|string %}selected{% endif %}>{{ cat.name }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+
+              <!-- Payment Mode -->
+              <div class="col-md-6 mb-3">
+                <label for="payment_mode" class="form-label fw-semibold">Payment Mode <span class="text-danger">*</span></label>
+                <select class="form-select" id="payment_mode" name="payment_mode" required>
+                  <option value="Cash" {% if form_data.payment_mode == 'Cash' %}selected{% endif %}>Cash</option>
+                  <option value="Card" {% if form_data.payment_mode == 'Card' %}selected{% endif %}>Card / Credit</option>
+                  <option value="Bank Transfer" {% if form_data.payment_mode == 'Bank Transfer' %}selected{% endif %}>Bank Transfer</option>
+                  <option value="UPI" {% if form_data.payment_mode == 'UPI' %}selected{% endif %}>UPI / Mobile Wallet</option>
+                  <option value="Cheque" {% if form_data.payment_mode == 'Cheque' %}selected{% endif %}>Cheque</option>
+                  <option value="Other" {% if form_data.payment_mode == 'Other' %}selected{% endif %}>Other</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="row">
+              <!-- Expense Date -->
+              <div class="col-md-6 mb-3">
+                <label for="expense_date" class="form-label fw-semibold">Expense Date <span class="text-danger">*</span></label>
+                <input type="date" class="form-control" id="expense_date" name="expense_date"
+                       value="{{ form_data.expense_date or '' }}" required />
+              </div>
+            </div>
+
+            <!-- Notes -->
+            <div class="mb-4">
+              <label for="notes" class="form-label fw-semibold">Notes / Description (Optional)</label>
+              <textarea class="form-control" id="notes" name="notes" rows="3" placeholder="Add extra details here...">{{ form_data.notes or '' }}</textarea>
+            </div>
+
+            <!-- Buttons -->
+            <div class="d-flex gap-2">
+              <button type="submit" class="btn btn-primary flex-grow-1">
+                <i class="fa-solid fa-save me-1"></i> Update Expense
+              </button>
+              <a href="{{ url_for('expense.list_expenses') }}" class="btn btn-light px-4">Cancel</a>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Receipt Upload Column -->
+    <div class="col-md-5 col-lg-4">
+      <div class="card shadow-sm border-0">
+        <div class="card-header bg-dark text-white py-3">
+          <h5 class="card-title mb-0"><i class="fa-solid fa-receipt me-2"></i>Expense Receipt</h5>
+        </div>
+        <div class="card-body p-4 text-center">
+          {% if expense.receipt_url %}
+            <div class="mb-3 border p-2 bg-light rounded text-center">
+              <img src="{{ url_for('static', filename=expense.receipt_url) }}" alt="Receipt" class="img-fluid rounded shadow-sm" style="max-height: 250px;" />
+            </div>
+            <p class="text-success small"><i class="fa-solid fa-circle-check"></i> Receipt uploaded successfully.</p>
+          {% else %}
+            <div class="mb-3 py-4 border border-dashed rounded bg-light text-muted">
+              <i class="fa-regular fa-image fa-3x mb-2 text-secondary"></i>
+              <p class="small mb-0">No receipt attached to this expense.</p>
+            </div>
+          {% endif %}
+
+          <form method="POST" action="{{ url_for('expense.upload_receipt', expense_id=expense.expense_id) }}" enctype="multipart/form-data">
+            <div class="mb-3 text-start">
+              <label for="receipt" class="form-label small text-muted text-uppercase fw-semibold">Upload / Change Receipt</label>
+              <input class="form-control form-control-sm" type="file" id="receipt" name="receipt" required />
+              <div class="form-text small">Allowed: PNG, JPG, JPEG, GIF, PDF, WEBP (Max 5MB)</div>
+            </div>
+            <button type="submit" class="btn btn-dark btn-sm w-100">
+              <i class="fa-solid fa-cloud-arrow-up me-1"></i> Upload Receipt
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Sign in to ExpenseTracker – your smart personal finance manager." />
+  <title>Sign In | ExpenseTracker</title>
+
+  <!-- Bootstrap 5.3.0 -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" />
+  <!-- Font Awesome 6.5.0 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+  <style>
+    :root { --primary: #1a73e8; --primary-dark: #1557b0; }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      height: 100%;
+      margin: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: #f0f4ff;
+    }
+
+    .auth-wrapper {
+      min-height: 100vh;
+      display: flex;
+    }
+
+    /* ─── LEFT PANEL ─── */
+    .auth-left {
+      flex: 0 0 45%;
+      background: linear-gradient(135deg, #0d47a1 0%, #1a73e8 55%, #26a0da 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 48px 40px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .auth-left::before {
+      content: '';
+      position: absolute;
+      top: -80px; right: -80px;
+      width: 320px; height: 320px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.07);
+    }
+
+    .auth-left::after {
+      content: '';
+      position: absolute;
+      bottom: -100px; left: -60px;
+      width: 260px; height: 260px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.05);
+    }
+
+    .auth-left .brand-logo {
+      width: 72px; height: 72px;
+      background: rgba(255,255,255,0.18);
+      border-radius: 20px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 32px; color: #fff;
+      margin-bottom: 20px;
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255,255,255,0.25);
+    }
+
+    .auth-left .app-name {
+      font-size: 2rem;
+      font-weight: 800;
+      color: #fff;
+      margin-bottom: 8px;
+      letter-spacing: -0.5px;
+    }
+
+    .auth-left .tagline {
+      font-size: 1rem;
+      color: rgba(255,255,255,0.78);
+      text-align: center;
+      line-height: 1.6;
+      max-width: 300px;
+      margin-bottom: 40px;
+    }
+
+    .auth-left .feature-list {
+      list-style: none;
+      padding: 0; margin: 0;
+      width: 100%;
+      max-width: 300px;
+    }
+
+    .auth-left .feature-list li {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: rgba(255,255,255,0.88);
+      font-size: 0.88rem;
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .auth-left .feature-list li:last-child { border-bottom: none; }
+
+    .auth-left .feature-list li i {
+      width: 28px; height: 28px;
+      background: rgba(255,255,255,0.18);
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.8rem;
+      flex-shrink: 0;
+    }
+
+    /* ─── RIGHT PANEL ─── */
+    .auth-right {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 24px;
+      background: #fff;
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 440px;
+    }
+
+    .auth-card .auth-header { margin-bottom: 32px; }
+    .auth-card .auth-header h2 {
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: #1e293b;
+      margin-bottom: 4px;
+    }
+
+    .auth-card .auth-header p { color: #64748b; font-size: 0.9rem; }
+
+    .form-label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #475569;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .form-control {
+      border-radius: 10px;
+      border: 1.5px solid #e2e8f0;
+      padding: 10px 14px;
+      font-size: 0.9rem;
+      color: #1e293b;
+      transition: all 0.2s;
+    }
+
+    .form-control:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(26,115,232,0.12);
+    }
+
+    .input-group .form-control { border-right: none; }
+    .input-group .btn-toggle-pw {
+      border: 1.5px solid #e2e8f0;
+      border-left: none;
+      background: #f8fafc;
+      border-radius: 0 10px 10px 0;
+      color: #94a3b8;
+      padding: 0 14px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .input-group .btn-toggle-pw:hover { color: var(--primary); background: #f0f4ff; }
+    .input-group:focus-within .btn-toggle-pw { border-color: var(--primary); }
+
+    .btn-signin {
+      background: linear-gradient(135deg, var(--primary) 0%, #1565c0 100%);
+      border: none;
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #fff;
+      width: 100%;
+      transition: all 0.2s;
+      box-shadow: 0 4px 14px rgba(26,115,232,0.35);
+      letter-spacing: 0.3px;
+    }
+
+    .btn-signin:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(26,115,232,0.45);
+      color: #fff;
+    }
+
+    .btn-signin:active { transform: translateY(0); }
+
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: #cbd5e1;
+      font-size: 0.8rem;
+      margin: 20px 0;
+    }
+
+    .divider::before, .divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: #e2e8f0;
+    }
+
+    .flash-wrap { margin-bottom: 20px; }
+    .flash-wrap .alert { border-radius: 10px; font-size: 0.87rem; }
+
+    @media (max-width: 767.98px) {
+      .auth-left { display: none; }
+      .auth-right { background: linear-gradient(135deg, #f0f4ff 0%, #fff 100%); }
+    }
+  </style>
+</head>
+<body>
+
+<div class="auth-wrapper">
+
+  <!-- ── LEFT PANEL ── -->
+  <div class="auth-left d-none d-md-flex">
+    <div class="brand-logo"><i class="fa-solid fa-wallet"></i></div>
+    <div class="app-name">ExpenseTracker</div>
+    <div class="tagline">Track Your Finances, Build Your Future — all in one beautiful dashboard.</div>
+    <ul class="feature-list">
+      <li><i class="fa-solid fa-chart-pie"></i> Visual spending insights</li>
+      <li><i class="fa-solid fa-piggy-bank"></i> Smart budget tracking</li>
+      <li><i class="fa-solid fa-file-chart-column"></i> Detailed financial reports</li>
+      <li><i class="fa-solid fa-shield-halved"></i> Secure &amp; private data</li>
+    </ul>
+  </div>
+
+  <!-- ── RIGHT PANEL ── -->
+  <div class="auth-right">
+    <div class="auth-card">
+
+      <!-- Mobile brand -->
+      <div class="text-center mb-4 d-md-none">
+        <div class="d-inline-flex align-items-center gap-2 mb-2">
+          <div style="width:38px;height:38px;background:var(--primary);border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:1.1rem;">
+            <i class="fa-solid fa-wallet"></i>
+          </div>
+          <span style="font-size:1.3rem;font-weight:800;color:#1e293b;">ExpenseTracker</span>
+        </div>
+      </div>
+
+      <div class="auth-header">
+        <h2>Welcome back! 👋</h2>
+        <p>Sign in to your account to continue managing your finances.</p>
+      </div>
+
+      <!-- Flash Messages -->
+      <div class="flash-wrap">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, message in messages %}
+              {% set ac = 'alert-success' if category == 'success' else ('alert-danger' if category in ['danger','error'] else ('alert-warning' if category == 'warning' else 'alert-info')) %}
+              <div class="alert {{ ac }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+              </div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+      </div>
+
+      <!-- Login Form -->
+      <form method="POST" action="{{ url_for('auth.login') }}" novalidate>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() if csrf_token is defined else '' }}" />
+
+        <div class="mb-3">
+          <label for="email" class="form-label">Email Address</label>
+          <div class="input-group">
+            <span class="input-group-text bg-light border-end-0" style="border-radius:10px 0 0 10px;border:1.5px solid #e2e8f0;">
+              <i class="fa-solid fa-envelope text-muted fa-sm"></i>
+            </span>
+            <input type="email" class="form-control border-start-0" id="email" name="email"
+                   placeholder="you@example.com" required autocomplete="email"
+                   style="border-radius:0 10px 10px 0;" />
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <div class="d-flex justify-content-between align-items-center mb-1">
+            <label for="password" class="form-label mb-0">Password</label>
+            <a href="{{ url_for('auth.forgot_password') }}" class="text-primary text-decoration-none" style="font-size:0.82rem;">Forgot password?</a>
+          </div>
+          <div class="input-group">
+            <span class="input-group-text bg-light border-end-0" style="border-radius:10px 0 0 10px;border:1.5px solid #e2e8f0;">
+              <i class="fa-solid fa-lock text-muted fa-sm"></i>
+            </span>
+            <input type="password" class="form-control border-start-0" id="password" name="password"
+                   placeholder="Enter your password" required autocomplete="current-password" />
+            <button type="button" class="btn-toggle-pw" id="togglePw" title="Show/hide password">
+              <i class="fa-solid fa-eye" id="pwIcon"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="mb-4">
+          <div class="form-check">
+            <input class="form-check-input" type="checkbox" id="rememberMe" name="remember_me" />
+            <label class="form-check-label" for="rememberMe" style="font-size:0.87rem;color:#475569;">
+              Keep me signed in for 30 days
+            </label>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-signin">
+          <i class="fa-solid fa-right-to-bracket me-2"></i>Sign In
+        </button>
+      </form>
+
+      <div class="divider">OR</div>
+
+      <p class="text-center mb-0" style="font-size:0.88rem;color:#64748b;">
+        Don't have an account?
+        <a href="{{ url_for('auth.register') }}" class="text-primary fw-semibold text-decoration-none">Create one free</a>
+      </p>
+
+      <p class="text-center mt-4 mb-0" style="font-size:0.75rem;color:#94a3b8;">
+        By signing in, you agree to our
+        <a href="#" class="text-muted">Terms of Service</a> and
+        <a href="#" class="text-muted">Privacy Policy</a>.
+      </p>
+
+    </div>
+  </div><!-- /auth-right -->
+
+</div><!-- /auth-wrapper -->
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  // Password show/hide toggle
+  const togglePw = document.getElementById('togglePw');
+  const pwField  = document.getElementById('password');
+  const pwIcon   = document.getElementById('pwIcon');
+
+  togglePw.addEventListener('click', () => {
+    const isText = pwField.type === 'text';
+    pwField.type = isText ? 'password' : 'text';
+    pwIcon.className = isText ? 'fa-solid fa-eye' : 'fa-solid fa-eye-slash';
+  });
+</script>
+</body>
+</html>

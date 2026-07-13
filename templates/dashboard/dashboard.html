@@ -1,0 +1,323 @@
+{% extends 'base.html' %}
+
+{% block page_title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+  <!-- Welcome and Current Month -->
+  <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+    <div>
+      <h3 class="mb-1 text-dark">Welcome back, {{ session.get('user_name', 'User') }}!</h3>
+      <p class="text-muted mb-0">Here's your financial overview for <strong>{{ current_month }}</strong>.</p>
+    </div>
+    <div class="d-flex gap-2">
+      <a href="{{ url_for('income.list_income') }}" class="btn btn-outline-success rounded-pill">
+        <i class="fa-solid fa-plus me-1"></i> Add Income
+      </a>
+      <a href="{{ url_for('expense.list_expenses') }}" class="btn btn-outline-danger rounded-pill">
+        <i class="fa-solid fa-minus me-1"></i> Add Expense
+      </a>
+    </div>
+  </div>
+
+  <!-- KPI summary cards -->
+  <div class="row g-3 mb-4">
+    <!-- Total Income -->
+    <div class="col-sm-6 col-lg-3">
+      <div class="card card-stat border-start border-success border-4 h-100 shadow-sm">
+        <div class="card-body d-flex align-items-center justify-content-between">
+          <div>
+            <div class="text-muted small text-uppercase fw-semibold mb-1">Total Income</div>
+            <h4 class="mb-0 text-success fw-bold">${{ "{:,.2f}".format(total_income) }}</h4>
+          </div>
+          <div class="icon-circle bg-success bg-opacity-10 text-success p-3 rounded-circle" style="width: 48px; height: 48px; display:flex; align-items:center; justify-content:center;">
+            <i class="fa-solid fa-arrow-trend-up fa-lg"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Total Expenses -->
+    <div class="col-sm-6 col-lg-3">
+      <div class="card card-stat border-start border-danger border-4 h-100 shadow-sm">
+        <div class="card-body d-flex align-items-center justify-content-between">
+          <div>
+            <div class="text-muted small text-uppercase fw-semibold mb-1">Total Expenses</div>
+            <h4 class="mb-0 text-danger fw-bold">${{ "{:,.2f}".format(total_expense) }}</h4>
+          </div>
+          <div class="icon-circle bg-danger bg-opacity-10 text-danger p-3 rounded-circle" style="width: 48px; height: 48px; display:flex; align-items:center; justify-content:center;">
+            <i class="fa-solid fa-arrow-trend-down fa-lg"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Balance -->
+    <div class="col-sm-6 col-lg-3">
+      {% set bal_color = 'success' if balance >= 0 else 'danger' %}
+      <div class="card card-stat border-start border-primary border-4 h-100 shadow-sm">
+        <div class="card-body d-flex align-items-center justify-content-between">
+          <div>
+            <div class="text-muted small text-uppercase fw-semibold mb-1">Remaining Balance</div>
+            <h4 class="mb-0 text-{{ bal_color }} fw-bold">${{ "{:,.2f}".format(balance) }}</h4>
+          </div>
+          <div class="icon-circle bg-primary bg-opacity-10 text-primary p-3 rounded-circle" style="width: 48px; height: 48px; display:flex; align-items:center; justify-content:center;">
+            <i class="fa-solid fa-wallet fa-lg"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Savings Rate -->
+    <div class="col-sm-6 col-lg-3">
+      <div class="card card-stat border-start border-warning border-4 h-100 shadow-sm">
+        <div class="card-body d-flex align-items-center justify-content-between">
+          <div>
+            <div class="text-muted small text-uppercase fw-semibold mb-1">Savings Rate</div>
+            <h4 class="mb-0 text-warning fw-bold">{{ savings_rate }}%</h4>
+          </div>
+          <div class="icon-circle bg-warning bg-opacity-10 text-warning p-3 rounded-circle" style="width: 48px; height: 48px; display:flex; align-items:center; justify-content:center;">
+            <i class="fa-solid fa-piggy-bank fa-lg"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Charts Section -->
+  <div class="row g-4 mb-4">
+    <!-- Monthly trend -->
+    <div class="col-lg-8">
+      <div class="card shadow-sm h-100">
+        <div class="card-header bg-white border-0 py-3">
+          <h5 class="mb-0 text-dark">Income vs Expense Trend</h5>
+        </div>
+        <div class="card-body">
+          <div class="chart-container" style="position: relative; height: 320px;">
+            <canvas id="trendChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Expenses by Category -->
+    <div class="col-lg-4">
+      <div class="card shadow-sm h-100">
+        <div class="card-header bg-white border-0 py-3">
+          <h5 class="mb-0 text-dark">Expenses by Category</h5>
+        </div>
+        <div class="card-body d-flex flex-column align-items-center justify-content-center">
+          {% if expense_by_category %}
+            <div class="chart-container mb-3" style="position: relative; height: 230px; width: 100%;">
+              <canvas id="categoryChart"></canvas>
+            </div>
+          {% else %}
+            <div class="text-center py-5 text-muted">
+              <i class="fa-solid fa-chart-pie fa-3x mb-3 text-light"></i>
+              <p class="mb-0">No expense records found for this month.</p>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent Transactions & Budgets -->
+  <div class="row g-4">
+    <!-- Recent Transactions Table -->
+    <div class="col-lg-7">
+      <div class="card shadow-sm h-100">
+        <div class="card-header bg-white border-0 py-3 d-flex justify-content-between align-items-center">
+          <h5 class="mb-0 text-dark">Recent Transactions</h5>
+          <a href="{{ url_for('expense.list_expenses') }}" class="btn btn-sm btn-link text-primary text-decoration-none">View All</a>
+        </div>
+        <div class="card-body p-0">
+          {% if recent_transactions %}
+            <div class="table-responsive">
+              <table class="table table-hover align-middle mb-0">
+                <thead>
+                  <tr class="table-light">
+                    <th>Date</th>
+                    <th>Description</th>
+                    <th>Category</th>
+                    <th>Type</th>
+                    <th class="text-end">Amount</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for t in recent_transactions %}
+                    <tr>
+                      <td class="text-muted small">{{ t.date }}</td>
+                      <td>
+                        <div class="fw-semibold text-dark">{{ t.label }}</div>
+                        {% if t.notes %}
+                          <div class="text-muted small text-truncate" style="max-width: 150px;">{{ t.notes }}</div>
+                        {% endif %}
+                      </td>
+                      <td>
+                        <span class="badge rounded-pill px-2.5 py-1.5" style="background-color: {{ t.category_color or '#6c757d' }}e0;">
+                          <i class="{{ t.category_icon or 'fa-solid fa-tag' }} me-1"></i> {{ t.category_name }}
+                        </span>
+                      </td>
+                      <td>
+                        {% if t.transaction_type == 'income' %}
+                          <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-10">Income</span>
+                        {% else %}
+                          <span class="badge bg-danger bg-opacity-10 text-danger border border-danger border-opacity-10">Expense</span>
+                        {% endif %}
+                      </td>
+                      <td class="text-end fw-bold {{ 'text-success' if t.transaction_type == 'income' else 'text-danger' }}">
+                        {{ '+' if t.transaction_type == 'income' else '-' }}${{ "{:,.2f}".format(t.amount) }}
+                      </td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          {% else %}
+            <div class="text-center py-5 text-muted">
+              <i class="fa-solid fa-receipt fa-3x mb-3 text-light"></i>
+              <p class="mb-0">No recent transactions recorded.</p>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Budgets Overview -->
+    <div class="col-lg-5">
+      <div class="card shadow-sm h-100">
+        <div class="card-header bg-white border-0 py-3 d-flex justify-content-between align-items-center">
+          <h5 class="mb-0 text-dark">Budget Progress</h5>
+          <a href="{{ url_for('budget.list_budgets') }}" class="btn btn-sm btn-link text-primary text-decoration-none">Manage</a>
+        </div>
+        <div class="card-body">
+          {% if budget_overview %}
+            <div class="d-flex flex-column gap-3">
+              {% for b in budget_overview %}
+                <div>
+                  <div class="d-flex justify-content-between align-items-center mb-1">
+                    <span class="fw-semibold text-dark">
+                      <i class="{{ b.icon or 'fa-solid fa-circle' }} me-1" style="color: {{ b.color or '#1a73e8' }}"></i>
+                      {{ b.category_name }}
+                    </span>
+                    <span class="small text-muted">
+                      ${{ "{:,.0f}".format(b.spent) }} / <strong>${{ "{:,.0f}".format(b.amount) }}</strong>
+                    </span>
+                  </div>
+                  <div class="progress" style="height: 8px; border-radius: 4px;">
+                    {% set prog_bar_color = 'bg-danger' if b.over_budget else ('bg-warning' if b.percentage >= 80 else 'bg-success') %}
+                    <div class="progress-bar {{ prog_bar_color }}" role="progressbar" style="width: {{ b.percentage if b.percentage <= 100 else 100 }}%" aria-valuenow="{{ b.percentage }}" aria-valuemin="0" aria-valuemax="100"></div>
+                  </div>
+                  {% if b.over_budget %}
+                    <div class="text-danger small mt-1"><i class="fa-solid fa-circle-exclamation me-1"></i> Over budget by ${{ "{:,.2f}".format(b.spent - b.amount) }}!</div>
+                  {% endif %}
+                </div>
+              {% endfor %}
+            </div>
+          {% else %}
+            <div class="text-center py-5 text-muted">
+              <i class="fa-solid fa-piggy-bank fa-3x mb-3 text-light"></i>
+              <p class="mb-0">No budgets set for this month.</p>
+              <a href="{{ url_for('budget.list_budgets') }}" class="btn btn-sm btn-primary mt-3">Set Monthly Budget</a>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    // 1. Monthly Income vs Expense Trend Chart
+    const monthlySummary = {{ monthly_summary | tojson }};
+    const trendCtx = document.getElementById('trendChart').getContext('2d');
+    
+    const labels = monthlySummary.map(item => item.month);
+    const incomeData = monthlySummary.map(item => item.income);
+    const expenseData = monthlySummary.map(item => item.expense);
+
+    new Chart(trendCtx, {
+      type: 'line',
+      data: {
+        labels: labels,
+        datasets: [
+          {
+            label: 'Income',
+            data: incomeData,
+            borderColor: '#27ae60',
+            backgroundColor: 'rgba(39, 174, 96, 0.1)',
+            fill: true,
+            tension: 0.3,
+            borderWidth: 2.5
+          },
+          {
+            label: 'Expense',
+            data: expenseData,
+            borderColor: '#e74c3c',
+            backgroundColor: 'rgba(231, 76, 60, 0.1)',
+            fill: true,
+            tension: 0.3,
+            borderWidth: 2.5
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { position: 'top' },
+          tooltip: { mode: 'index', intersect: false }
+        },
+        scales: {
+          y: {
+            beginAtZero: true,
+            grid: { color: 'rgba(0,0,0,0.05)' },
+            ticks: { callback: value => '$' + value }
+          },
+          x: {
+            grid: { display: false }
+          }
+        }
+      }
+    });
+
+    // 2. Expenses by Category Doughnut Chart
+    {% if expense_by_category %}
+      const categoryData = {{ expense_by_category | tojson }};
+      const catCtx = document.getElementById('categoryChart').getContext('2d');
+      
+      const catLabels = categoryData.map(item => item.category_name);
+      const catTotals = categoryData.map(item => item.total);
+      const catColors = categoryData.map(item => item.color || '#6c757d');
+
+      new Chart(catCtx, {
+        type: 'doughnut',
+        data: {
+          labels: catLabels,
+          datasets: [{
+            data: catTotals,
+            backgroundColor: catColors,
+            borderWidth: 2,
+            hoverOffset: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              position: 'right',
+              labels: { boxWidth: 12, padding: 10, font: { size: 11 } }
+            }
+          },
+          cutout: '65%'
+        }
+      });
+    {% endif %}
+  });
+</script>
+{% endblock %}

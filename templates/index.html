@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ExpenseTracker – Personal Finance Management System</title>
+  <!-- Bootstrap 5.3.0 -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" />
+  <!-- Font Awesome 6.5.0 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <style>
+    :root { --primary: #1a73e8; }
+    body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background: #fdfdfd; }
+    .hero {
+      background: linear-gradient(135deg, #0d47a1 0%, #1a73e8 60%, #2196f3 100%);
+      color: #fff;
+      padding: 100px 0;
+      border-bottom-left-radius: 40px;
+      border-bottom-right-radius: 40px;
+    }
+  </style>
+</head>
+<body>
+  <!-- Navigation Header -->
+  <nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom shadow-sm">
+    <div class="container">
+      <a class="navbar-brand fw-bold text-primary" href="#">
+        <i class="fa-solid fa-wallet me-2"></i>ExpenseTracker
+      </a>
+      <div>
+        <a href="{{ url_for('auth.login') }}" class="btn btn-outline-primary me-2">Login</a>
+        <a href="{{ url_for('auth.register') }}" class="btn btn-primary">Get Started</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero Banner Section -->
+  <header class="hero text-center">
+    <div class="container py-5">
+      <h1 class="display-3 fw-bold mb-3">Track Your Finances,<br>Build Your Future</h1>
+      <p class="lead mb-4 mx-auto" style="max-width: 600px; color: rgba(255,255,255,0.85);">
+        Take charge of your money with our beautiful, intuitive, and secure expense tracking and budget dashboard.
+      </p>
+      <div>
+        <a href="{{ url_for('auth.register') }}" class="btn btn-light btn-lg px-4 fw-semibold text-primary shadow me-3">Create Free Account</a>
+        <a href="{{ url_for('auth.login') }}" class="btn btn-outline-light btn-lg px-4">Sign In</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Feature Section -->
+  <section class="container py-5">
+    <div class="row text-center g-4 py-5">
+      <div class="col-md-4">
+        <i class="fa-solid fa-chart-pie text-primary fa-3x mb-3"></i>
+        <h4 class="fw-bold">Visual Dashboards</h4>
+        <p class="text-muted">Analyze your expenditures instantly using detailed doughnut, bar, and trend charts.</p>
+      </div>
+      <div class="col-md-4">
+        <i class="fa-solid fa-bullseye text-primary fa-3x mb-3"></i>
+        <h4 class="fw-bold">Budget Limits</h4>
+        <p class="text-muted">Set specific targets for food, housing, or shopping to ensure you don't overspend.</p>
+      </div>
+      <div class="col-md-4">
+        <i class="fa-solid fa-file-invoice-dollar text-primary fa-3x mb-3"></i>
+        <h4 class="fw-bold">Export Reports</h4>
+        <p class="text-muted">Download styled PDF reports or Excel spreadsheets for tax planning and financial analysis.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer Block -->
+  <footer class="bg-light py-4 text-center border-top">
+    <p class="mb-0 text-muted small">&copy; 2026 ExpenseTracker. All rights reserved.</p>
+  </footer>
+</body>
+</html>
